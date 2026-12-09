@@ -25,7 +25,7 @@ npx wrangler secret put ADMIN_USERS           # type: ned:a-long-password,brian:
 npm run deploy
 ```
 
-It goes live at `ihatemybrand.com/teardown`. The rest of the domain stays with the main site.
+It goes live at `ihatemybrand.com/teardown`, with the free link pages at `ihatemybrand.com/links`. The rest of the domain stays with the main site.
 
 ## Back office
 
@@ -65,6 +65,19 @@ For an automated outreach system, read the same table (`teardowns` in the D1 dat
 
 **Before automating outreach, know this:** the person who typed a website is not always its owner, and nobody on this list has asked to hear from you unless `visitor_email` is filled. Cold email to a business address is generally allowed in the US if it is honest and has a working opt-out. Automated texts and calls to scraped numbers are a different matter and usually need consent. Check with a lawyer before turning on anything automatic.
 
+## Free link pages (/links)
+
+A free link-in-bio builder at `ihatemybrand.com/links`, like Linktree. Anyone can build a page and claim an address such as `ihatemybrand.com/links/marlborocoffee`. It's a lead magnet: every page carries a "Free link page by I Hate My Brand" badge that links back to the builder.
+
+- **No accounts.** The first publish hands back a private edit link (`/links/#edit=name.key`). The builder keeps it in that browser, and the person is told to save it. Only a hash of the key is stored. Lose it and only we can help: an optional email is saved on the page for that.
+- **Built in:** your own address, live preview, 8 themes plus custom colors, fonts and button styles, photo or logo, 9 social icons, featured link, view and click counts per link, and optional UTM tags on every link.
+- **Safe by design:** links can only go to http(s), mailto or tel; the live pages run no scripts at all (strict content security policy); only JPEG/PNG/WebP photos up to about 150 KB; 25 links max; 5 new pages per visitor per day; reserved addresses (admin, teardown, ihatemybrand and others) can't be claimed.
+- **Storage:** `link_pages` and `link_clicks` tables in the same D1 database, created on first use. No setup step.
+- **Taking a page down** (abuse, impersonation): Cloudflare dashboard > D1 > ihmb-teardown > Console, run `UPDATE link_pages SET disabled = 1 WHERE handle = 'the-name';`. It shows "This page isn't available" and can't be edited or republished.
+- **See who's using it:** `SELECT handle, email, views, created_at FROM link_pages ORDER BY created_at DESC;`
+
+Not built yet: a back-office tab for link pages, a report button, a paid tier without the badge or with a custom domain.
+
 ## Where things are
 
 | File | Job |
@@ -79,7 +92,9 @@ For an automated outreach system, read the same table (`teardowns` in the D1 dat
 | `src/notify.js` | Lead alert emails. |
 | `src/mail.js` | Logs email copied to the logging address onto the lead's trail. |
 | `src/shot.js` | The screenshot shown with each teardown. |
-| `src/home.js` | Adds the teardown band, nav link and thumbs logo to the main site's homepage. |
+| `src/home.js` | Adds the teardown band, nav links and thumbs logo to the main site's homepage. |
+| `src/links.js` | Free link pages: publish, edit, live pages, click counts. |
+| `public/links/` | The link page builder (`index.html`) and the renderer shared with the Worker (`render.js`). |
 | `src/leads.js` | The leads table and CSV. |
 | `src/admin.js` | The back office: sign-in, dashboard, lead actions, settings. |
 | `test/` | `npm test`. No network or key needed. |

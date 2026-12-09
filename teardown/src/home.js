@@ -3,7 +3,7 @@
 // The main site is a separate Worker ("ihatemybrand"), reached here through the SITE service binding.
 // This Worker sits in front of the homepage only (route: ihatemybrand.com/), asks the main site for
 // its page, and adds three things on the way through:
-//   1. a "Free teardown" link in the nav
+//   1. "Free teardown" and "Link in bio" links in the nav
 //   2. the thumbs logo beside the hero headline, flipping to thumbs-up when "hate" turns to "love"
 //   3. the "Drop your website" band under the hero
 // If the main site's markup changes and a target isn't found, that piece is skipped and the page is
@@ -59,7 +59,7 @@ nav a.tdn i{font-family:var(--mono);font-style:normal;font-weight:500;font-size:
 }
 `;
 
-const NAV_LINK = `<a class="tdn" href="/teardown/">Free teardown <i>New</i></a>\n      `;
+const NAV_LINK = `<a class="tdn" href="/teardown/">Free teardown <i>New</i></a>\n      <a class="tdn" href="/links/">Link in bio <i>Free</i></a>\n      `;
 
 // Same mark as the header logo, so the two flip the same way.
 const THUMB = `<span class="ihmb-thumb" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M8 8H92V80H58L50 93L42 80H8Z" fill="#0b1a33"/><g class="thumb"><rect x="69" y="18" width="11" height="36" fill="#eaf3fb"/><path d="M64 18H37C31 18 28.5 21.5 27.5 25.5L22.5 45C21 51 24.5 54.5 30 54.5H41L37 66C35.5 71 38.5 75 43 75H46.5L61 55H64Z" fill="#eaf3fb"/></g></svg></span>`;

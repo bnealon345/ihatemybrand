@@ -9,6 +9,9 @@
   "routes": [
     { "pattern": "ihatemybrand.com/teardown*", "zone_name": "ihatemybrand.com" },
     { "pattern": "www.ihatemybrand.com/teardown*", "zone_name": "ihatemybrand.com" },
+    // Free link-in-bio pages: the builder at /links and everyone's pages at /links/<name>.
+    { "pattern": "ihatemybrand.com/links*", "zone_name": "ihatemybrand.com" },
+    { "pattern": "www.ihatemybrand.com/links*", "zone_name": "ihatemybrand.com" },
     // The homepage only. Remove these two lines to put the homepage back exactly as the main site serves it.
     { "pattern": "ihatemybrand.com/", "zone_name": "ihatemybrand.com" },
     { "pattern": "www.ihatemybrand.com/", "zone_name": "ihatemybrand.com" }

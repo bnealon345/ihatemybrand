@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Link in Bio | I Hate My Brand</title>
+<meta name="description" content="A free link-in-bio page with your own address, live click counts and UTM tracking built in. No account, no monthly fee.">
+<meta property="og:title" content="Free link in bio | I Hate My Brand">
+<meta property="og:description" content="Your own link page in two minutes. Click counts and UTM tracking built in. Free.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  /* Colors and fonts match ihatemybrand.com and the teardown page. */
+  :root{--navy:#0b1a33;--ink:#f4f6f8;--muted:#a9d4f5;--line:#2a3b5c;--lime:#dff04a;--panel:#102544;--field:#0d203c;--bad:#ff8a7a;
+    --display:Archivo,"Arial Black",Impact,sans-serif;--serif:"Instrument Serif",Georgia,serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+  *{box-sizing:border-box;min-width:0}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--navy);color:var(--ink);font:16px/1.5 Archivo,Arial,sans-serif;overflow-x:clip}
+  button,input,select,textarea{font:inherit;color:inherit}
+  a{color:var(--lime)}
+  :focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  header.top{display:flex;align-items:center;gap:16px;padding:18px max(4vw,16px);border-bottom:1px solid var(--line)}
+  .brand{font:900 18px/1 var(--display);font-stretch:75%;text-transform:uppercase;color:var(--ink);text-decoration:none;letter-spacing:.01em;margin-right:auto}
+  .brand span{color:var(--lime)}
+  header.top a.tl{color:var(--ink);font-weight:700;text-decoration:none;font-size:15px}
+
+  .hero{padding:clamp(28px,5vw,56px) max(4vw,16px) 22px}
+  .eyebrow{font:500 12px/1.4 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin:0}
+  h1{font:900 clamp(44px,8vw,96px)/.9 var(--display);font-stretch:75%;letter-spacing:-.02em;text-transform:uppercase;margin:12px 0 0}
+  h1 em{font-style:normal;color:var(--lime)}
+  .tag{font:italic 400 clamp(22px,3vw,32px)/1.15 var(--serif);color:var(--lime);margin:12px 0 0}
+  .points{display:flex;flex-wrap:wrap;gap:6px 22px;margin:18px 0 0;padding:0;list-style:none;font:500 12px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">I hate my <span>brand</span></a>
+  <a class="tl" href="/teardown/">Free teardown</a>
+</header>
+
+<section class="hero">
+  <p class="eyebrow">Free tool · Link in bio</p>
+  <h1>One link. <em>All your stuff.</em></h1>
+  <p class="tag">Like Linktree, minus the monthly fee.</p>
+  <ul class="points"><li>Your own address</li><li>Click counts</li><li>UTM tracking built in</li><li>No account</li></ul>
+</section>
+
+<style>
+  .app{display:grid;grid-template-columns:minmax(0,1fr) 400px;border-top:1px solid var(--line)}
+  .ed{padding:22px max(4vw,16px) 120px;border-right:1px solid var(--line)}
+  .addr{background:var(--lime);color:var(--navy);border-radius:24px;padding:18px 20px;box-shadow:8px 8px 0 #000;max-width:720px}
+  .addr label{display:block;font:500 12px/1.4 var(--mono);letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px}
+  .addr .row{display:flex;align-items:center;flex-wrap:wrap;gap:2px;font-weight:800;font-size:clamp(17px,2.4vw,24px)}
+  .addr .pre{opacity:.75}
+  .addr input{flex:1 1 160px;background:transparent;border:0;border-bottom:3px solid var(--navy);color:var(--navy);font-weight:800;font-size:inherit;padding:4px 2px;min-height:44px;border-radius:0}
+  .addr input:focus-visible{outline:3px solid var(--navy);outline-offset:4px}
+  .addr input[readonly]{border-bottom-color:transparent}
+  .addr .msg{margin:8px 0 0;font-size:14px;font-weight:600;min-height:21px}
+  .addr .stats{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font:500 12px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+  .addr .stats a{color:var(--navy)}
+  .mine{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0 0;font-size:14px;color:var(--muted)}
+  .mine select{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--field);padding:0 12px}
+
+  .tabs{display:flex;gap:6px;overflow-x:auto;margin:24px 0 18px;padding-bottom:2px}
+  .tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer;font-weight:700}
+  .tabs button[aria-selected=true]{background:var(--ink);color:var(--navy);border-color:var(--ink)}
+  .sec{display:grid;gap:14px;max-width:720px}
+  .sec h2{font:900 30px/1 var(--display);font-stretch:75%;text-transform:uppercase;margin:0}
+  .hint{font-size:14px;color:var(--muted);margin:-6px 0 0}
+  label.f{display:grid;gap:5px;font-size:14px;font-weight:700}
+  .f input:not([type=checkbox]):not([type=color]):not([type=range]),.f select,.f textarea{width:100%;min-height:46px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--field);font-size:16px;font-weight:400}
+  .f textarea{min-height:84px;resize:vertical}
+  .f input:focus,.f textarea:focus,.f select:focus{border-color:var(--lime)}
+  .row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+  .chk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;font-size:15px;cursor:pointer}
+  .chk input{width:20px;height:20px;accent-color:var(--lime)}
+  .btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
+  .btn:hover{border-color:var(--ink)}
+  .btn.lime{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+  .btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .avrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .avrow .ph{width:72px;height:72px;border-radius:50%;background:var(--field) center/cover;border:1px solid var(--line);display:grid;place-items:center;font:900 26px var(--display)}
+  .lk{border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:10px;background:var(--panel)}
+  .lk.off{opacity:.55}
+  .lk .hd{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .lk .hd .n{margin-right:auto;font:500 12px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .lk .hd .n b{color:var(--lime);font-weight:500}
+  .lk .two{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px}
+  .lk .bad{color:var(--bad);font-size:13px;font-weight:600;margin:-4px 0 0}
+  .empty{border:1px dashed var(--line);border-radius:16px;padding:22px;text-align:center;color:var(--muted)}
+  .presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+  .pr{border:1px solid var(--line);border-radius:14px;padding:0;cursor:pointer;overflow:hidden;background:none;text-align:left}
+  .pr[aria-pressed=true]{border-color:var(--lime);box-shadow:0 0 0 2px var(--lime)}
+  .pr .sw{height:60px;display:grid;place-items:center}
+  .pr .sw i{display:block;width:70%;height:14px;border-radius:6px}
+  .pr span{display:block;padding:6px 10px;font-size:13px;font-weight:700}
+  .col{display:flex;align-items:center;gap:10px;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:4px 10px;background:var(--field);font-weight:600}
+  .col input{width:36px;height:30px;border:0;padding:0;background:none;cursor:pointer}
+  input[type=range]{width:100%;accent-color:var(--lime);min-height:30px}
+
+  .bar{position:fixed;left:0;right:400px;bottom:0;z-index:10;display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px max(4vw,16px);background:rgba(11,26,51,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+  .bar .st{font-size:14px;color:var(--muted);margin-right:auto}
+  .bar .st.err{color:var(--bad)}
+
+  .side{position:sticky;top:0;height:100vh;padding:22px 20px;display:grid;justify-items:center;align-content:center;gap:12px}
+  .phone{width:340px;max-width:100%;height:min(700px,calc(100vh - 90px));min-height:500px;border:10px solid #000;border-radius:44px;overflow:hidden;background:#000;box-shadow:12px 12px 0 #000;position:relative}
+  .phone .scr{position:absolute;inset:0;overflow-y:auto;border-radius:34px}
+  .phone::before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:90px;height:22px;background:#000;border-radius:12px;z-index:2}
+  .side .cap{font:500 11px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .pvbtn{display:none}
+  @media (max-width:900px){
+    .app{grid-template-columns:minmax(0,1fr)}
+    .ed{border-right:0}
+    .bar{right:0}
+    .side{position:fixed;inset:0;z-index:20;background:var(--navy);display:none;height:auto}
+    .side.show{display:grid}
+    .phone{height:calc(100vh - 140px)}
+    .pvbtn{display:inline-flex}
+  }
+</style>
+<div class="app">
+<section class="ed" aria-label="Build your page">
+  <div class="addr">
+    <label for="handle">Your address</label>
+    <div class="row"><span class="pre">ihatemybrand.com/links/</span><input id="handle" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="yourname" maxlength="30"></div>
+    <p class="msg" id="hmsg" aria-live="polite"></p>
+    <div class="stats" id="stats" hidden></div>
+  </div>
+  <div class="mine" id="mine" hidden></div>
+
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-tab="profile" aria-selected="true">Profile</button>
+    <button role="tab" data-tab="links" aria-selected="false">Links</button>
+    <button role="tab" data-tab="socials" aria-selected="false">Socials</button>
+    <button role="tab" data-tab="style" aria-selected="false">Style</button>
+    <button role="tab" data-tab="track" aria-selected="false">Tracking</button>
+  </div>
+  <div id="ed"></div>
+</section>
+<aside class="side" id="side" aria-label="Live preview">
+  <div class="phone"><div class="scr" id="pv"></div></div>
+  <div class="cap">Live preview</div>
+</aside>
+</div>
+
+<div class="bar">
+  <span class="st" id="st" aria-live="polite">Fill it in, watch it build, hit publish.</span>
+  <button class="btn sm pvbtn" id="pvbtn">Preview</button>
+  <button class="btn lime" id="pub">Publish my page</button>
+</div>
+
+<style>
+  .dlg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:50;padding:16px}
+  .dlg.show{display:grid}
+  .box{background:var(--navy);border:2px solid var(--lime);border-radius:24px;padding:24px;width:min(560px,100%);display:grid;gap:14px;max-height:92vh;overflow:auto;box-shadow:10px 10px 0 #000}
+  .box h2{font:900 40px/.95 var(--display);font-stretch:75%;text-transform:uppercase;margin:0}
+  .box h2 em{font-style:normal;color:var(--lime)}
+  .copy{display:flex;gap:8px;align-items:center;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 14px}
+  .copy code{flex:1;font:14px/1.4 var(--mono);overflow-wrap:anywhere}
+  .warn{background:#2b1f10;border:1px solid #6b4b1c;border-radius:14px;padding:12px 14px;font-size:14px}
+  .box .acts{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <div class="box">
+    <h2 id="dlgT">You're <em>live.</em></h2>
+    <p class="hint" style="margin:0">Put this in your Instagram, TikTok and everywhere else:</p>
+    <div class="copy"><code id="liveUrl"></code><button class="btn sm lime" data-copy="liveUrl">Copy</button></div>
+    <div class="warn"><b>Save your private edit link.</b> It's the only way back in to change your page, and we only show the full thing here. Bookmark it or email it to yourself.</div>
+    <div class="copy"><code id="editUrl"></code><button class="btn sm" data-copy="editUrl">Copy</button></div>
+    <label class="f">Your email (optional)<input id="email" type="email" autocomplete="email" placeholder="you@yourbrand.com"></label>
+    <p class="hint" style="margin:-4px 0 0">Only so we can help you get back in if you lose the link.</p>
+    <div class="acts"><button class="btn lime" id="saveEmail">Done</button><a class="btn" id="openLive" href="#" target="_blank" rel="noopener">See my page</a></div>
+  </div>
+</div>
+
+<div class="dlg" id="dlgDel" role="dialog" aria-modal="true" aria-labelledby="delT">
+  <div class="box">
+    <h2 id="delT">Delete this page?</h2>
+    <p style="margin:0">Your address goes back up for grabs and the click counts are gone for good.</p>
+    <div class="acts"><button class="btn" id="delYes" style="border-color:var(--bad);color:var(--bad)">Delete it</button><button class="btn lime" id="delNo">Keep it</button></div>
+  </div>
+</div>
+
+<style id="pvcss"></style>
+<link id="pvfont" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+
+<script type="module">
+import { SOCIALS, FONTS, STYLES, PRESETS, LIMITS, checkHandle, cleanPage, cleanUrl, pageCss, pageBody, fontHref, esc } from "./render.js";
+{
+const $ = (s) => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 10);
+const LS = "ihmb.links.v1";
+const blank = () => cleanPage({ name: "", bio: "", links: [{ id: uid(), title: "", url: "", emoji: "", on: true }], theme: PRESETS[0], utm: { on: true } });
+
+// st: { cur: handle or "", drafts: { [handle or ""]: page }, keys: { [handle]: key } }
+let st = { cur: "", drafts: { "": blank() }, keys: {} };
+try { const r = JSON.parse(localStorage.getItem(LS) || "null"); if (r && r.drafts) st = Object.assign(st, r); } catch {}
+if (!st.drafts[st.cur]) st.drafts[st.cur] = blank();
+const saveLocal = () => { try { localStorage.setItem(LS, JSON.stringify(st)); } catch {} };
+let P = st.drafts[st.cur];
+let handleTyped = st.cur;
+let stats = null, tab = "profile", dirty = false;
+const owned = () => !!(st.cur && st.keys[st.cur]);
+const setStatus = (m, err) => { const e = $("#st"); e.textContent = m; e.classList.toggle("err", !!err); };
+
+async function api(path, body) {
+  const r = await fetch("/links/api/" + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  let j = null; try { j = await r.json(); } catch {}
+  if (!j || !j.ok) throw new Error(j?.error?.message || "Something broke. Try again in a minute.");
+  return j;
+}
+
+/* ---------- preview ---------- */
+let pt;
+function preview() {
+  clearTimeout(pt);
+  pt = setTimeout(() => {
+    const p = cleanPage(P);
+    $("#pvcss").textContent = pageCss(p.theme);
+    const h = fontHref(p.theme.font); if ($("#pvfont").href !== h) $("#pvfont").href = h;
+    $("#pv").innerHTML = pageBody(p, { handle: handleTyped, href: () => "#", badgeHref: "#" });
+  }, 50);
+}
+$("#pv").addEventListener("click", (e) => { if (e.target.closest("a")) e.preventDefault(); });
+
+/* ---------- address ---------- */
+function drawAddr() {
+  const inp = $("#handle");
+  inp.value = owned() ? st.cur : handleTyped;
+  inp.readOnly = owned();
+  const s = $("#stats");
+  if (owned()) {
+    $("#hmsg").textContent = "This page is yours. Changes go live when you save.";
+    const clicks = stats ? Object.values(stats.clicks || {}).reduce((a, b) => a + b, 0) : 0;
+    s.innerHTML = `<a href="/links/${esc(st.cur)}" target="_blank" rel="noopener">Open my page ↗</a>` + (stats ? `<span>${stats.views} views</span><span>${clicks} clicks</span>` : "");
+    s.hidden = false;
+  } else s.hidden = true;
+  $("#pub").textContent = owned() ? "Save changes" : "Publish my page";
+  const mine = Object.keys(st.keys);
+  const m = $("#mine");
+  m.hidden = !mine.length;
+  m.innerHTML = mine.length ? `<span>Your pages:</span><select id="pick" aria-label="Your pages">${mine.map((h) => `<option value="${esc(h)}" ${h === st.cur ? "selected" : ""}>/links/${esc(h)}</option>`).join("")}${owned() ? "" : `<option selected value="">New page (not published)</option>`}</select>
+    <button class="btn sm" id="newPage">New page</button>${owned() ? `<button class="btn sm" id="delPage">Delete this page</button>` : ""}` : "";
+}
+let ht;
+$("#handle").addEventListener("input", (e) => {
+  if (owned()) return;
+  handleTyped = e.target.value.trim().toLowerCase().replace(/^@/, "");
+  preview();
+  clearTimeout(ht);
+  const c = checkHandle(handleTyped);
+  const msg = $("#hmsg");
+  if (!handleTyped) { msg.textContent = ""; return; }
+  if (!c.ok) { msg.textContent = c.reason; return; }
+  msg.textContent = "Checking…";
+  ht = setTimeout(async () => {
+    try { const r = await api("check", { handle: c.handle }); if (handleTyped === c.handle) msg.textContent = r.available ? "✓ It's yours if you want it." : r.reason; }
+    catch (err) { msg.textContent = err.message; }
+  }, 350);
+});
+
+/* ---------- editor ---------- */
+const get = (k) => k.split(".").reduce((o, x) => o?.[x], P) ?? "";
+function set(k, v) { const ks = k.split("."); let o = P; ks.slice(0, -1).forEach((x) => (o = o[x])); o[ks.at(-1)] = v; }
+const field = (label, k, ph = "", extra = "") => `<label class="f">${label}<input data-k="${k}" value="${esc(get(k))}" placeholder="${esc(ph)}" ${extra}></label>`;
+
+function draw() {
+  let h = "";
+  if (tab === "profile") h = `<div class="sec"><h2>Profile</h2>
+    <div class="avrow"><div class="ph" style="${P.avatar ? `background-image:url('${esc(P.avatar)}')` : ""}">${P.avatar ? "" : esc((P.name || handleTyped || "?")[0].toUpperCase())}</div>
+      <label class="btn sm" style="cursor:pointer">Upload photo or logo<input type="file" accept="image/*" id="avFile" hidden></label>
+      ${P.avatar ? `<button class="btn sm" id="avClear">Remove</button>` : ""}</div>
+    ${field("Name", "name", "Your name or business", `maxlength="${LIMITS.name}"`)}
+    <label class="f">Bio<textarea data-k="bio" maxlength="${LIMITS.bio}" placeholder="One or two lines. What you do and why they should tap.">${esc(P.bio)}</textarea></label></div>`;
+  if (tab === "links") h = `<div class="sec"><h2>Links</h2><p class="hint">Put the one you care about most on top. "Featured" gives it a little wiggle. Use it once.</p>
+    ${P.links.length ? "" : `<div class="empty">No links yet. Add the one thing you most want people to tap.</div>`}
+    ${P.links.map((l, i) => { const bad = l.url && !cleanUrl(l.url); const c = stats?.clicks?.[l.id];
+      return `<div class="lk ${l.on ? "" : "off"}" data-id="${l.id}"><div class="hd"><span class="n">Link ${i + 1}${owned() && c != null ? ` · <b>${c} clicks</b>` : ""}</span>
+      <label class="chk" style="min-height:36px"><input type="checkbox" data-l="on" ${l.on ? "checked" : ""}>Show</label>
+      <label class="chk" style="min-height:36px"><input type="checkbox" data-l="featured" ${l.featured ? "checked" : ""}>Featured</label>
+      <button class="btn sm" data-act="up" aria-label="Move up" ${i ? "" : "disabled"}>↑</button><button class="btn sm" data-act="down" aria-label="Move down" ${i < P.links.length - 1 ? "" : "disabled"}>↓</button><button class="btn sm" data-act="rm">Remove</button></div>
+      <div class="two"><label class="f">Emoji<input data-l="emoji" value="${esc(l.emoji)}" maxlength="${LIMITS.emoji}" placeholder="optional"></label><label class="f">Button text<input data-l="title" value="${esc(l.title)}" maxlength="${LIMITS.title}" placeholder="Shop the new drop"></label></div>
+      <label class="f">Link<input data-l="url" value="${esc(l.url)}" placeholder="yourbrand.com/shop" inputmode="url" autocapitalize="none" spellcheck="false"></label>
+      ${bad ? `<p class="bad">That doesn't look like a web link. It won't show until it does.</p>` : ""}</div>`; }).join("")}
+    <div><button class="btn lime" id="addLink" ${P.links.length >= LIMITS.links ? "disabled" : ""}>Add link</button></div></div>`;
+  if (tab === "socials") h = `<div class="sec"><h2>Social icons</h2><p class="hint">A handle or a full link both work. Blank ones are hidden.</p><div class="row2">
+    ${SOCIALS.map(([k, n, ph]) => field(n, "socials." + k, ph, `autocapitalize="none" spellcheck="false"`)).join("")}</div></div>`;
+  if (tab === "style") { const t = P.theme; h = `<div class="sec"><h2>Style</h2><div class="presets">
+    ${PRESETS.map((x) => `<button class="pr" data-pre="${x.k}" aria-pressed="${t.k === x.k}"><div class="sw" style="background:${x.grad ? `linear-gradient(165deg,${x.bg},${x.bg2})` : x.bg}"><i style="background:${x.btn}"></i></div><span>${x.n}</span></button>`).join("")}</div>
+    <div class="row2">${[["Background", "bg"], ["Gradient end", "bg2"], ["Text", "text"], ["Button", "btn"], ["Button text", "btnText"]].map(([n, k]) => `<label class="col"><input type="color" data-k="theme.${k}" value="${esc(t[k])}">${n}</label>`).join("")}
+      <label class="chk"><input type="checkbox" data-k="theme.grad" ${t.grad ? "checked" : ""}>Gradient background</label></div>
+    <div class="row2"><label class="f">Button style<select data-k="theme.style">${Object.entries(STYLES).map(([v, n]) => `<option value="${v}" ${t.style === v ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+      <label class="f">Font<select data-k="theme.font">${Object.keys(FONTS).map((x) => `<option ${t.font === x ? "selected" : ""}>${x}</option>`).join("")}</select></label></div>
+    <label class="f">Corners: ${t.radius >= 40 ? "pill" : t.radius + "px"}<input type="range" min="0" max="40" step="2" data-k="theme.radius" value="${Math.min(t.radius, 40)}"></label></div>`; }
+  if (tab === "track") h = `<div class="sec"><h2>Tracking</h2>
+    <p class="hint" style="margin:0">Every page counts its own views and clicks. You'll see them up top once it's live.</p>
+    <label class="chk"><input type="checkbox" data-k="utm.on" ${P.utm.on ? "checked" : ""}>Add UTM tags to my links</label>
+    <p class="hint">So Google Analytics shows these visits as coming from your link in bio, not "direct". Links that already have UTM tags are left alone.</p>
+    <div class="row2">${field("utm_source", "utm.source", "linkinbio")}${field("utm_medium", "utm.medium", "social")}${field("utm_campaign", "utm.campaign", "optional")}</div></div>`;
+  $("#ed").innerHTML = h;
+}
+function touched(redraw) { dirty = true; st.drafts[st.cur] = P; saveLocal(); if (redraw) draw(); preview(); setStatus(owned() ? "Unsaved changes." : "Saved as a draft on this device."); }
+
+$("#tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (!b) return; tab = b.dataset.tab; document.querySelectorAll("#tabs button").forEach((x) => x.setAttribute("aria-selected", x === b)); draw(); });
+const ed = $("#ed");
+ed.addEventListener("input", (e) => {
+  const el = e.target;
+  if (el.dataset.k) {
+    let v = el.type === "checkbox" ? el.checked : el.type === "range" ? +el.value : el.value;
+    if (el.dataset.k === "theme.radius" && v >= 40) v = 999;
+    set(el.dataset.k, v);
+    if (el.dataset.k.startsWith("theme.")) P.theme.k = "custom";
+    touched(el.type === "checkbox" || el.type === "range" || el.tagName === "SELECT");
+  }
+  if (el.dataset.l) {
+    const card = el.closest(".lk"), l = P.links.find((x) => x.id === card.dataset.id);
+    l[el.dataset.l] = el.type === "checkbox" ? el.checked : el.value;
+    if (el.dataset.l === "url") badNote(card, l);
+    touched(el.type === "checkbox");
+  }
+});
+ed.addEventListener("change", (e) => {
+  if (e.target.type === "color") document.querySelectorAll("[data-pre]").forEach((b) => b.setAttribute("aria-pressed", "false"));
+  if (e.target.id === "avFile" && e.target.files[0]) {
+    const r = new FileReader();
+    r.onload = () => { const im = new Image(); im.onload = () => {
+      const c = document.createElement("canvas"), s = Math.min(im.width, im.height); c.width = c.height = 320;
+      c.getContext("2d").drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 320, 320);
+      P.avatar = c.toDataURL("image/jpeg", 0.85); touched(true);
+    }; im.onerror = () => setStatus("That file isn't an image we can read.", true); im.src = r.result; };
+    r.readAsDataURL(e.target.files[0]);
+  }
+});
+// Updates the "not a web link" note in place. A full redraw here would swallow the next tap.
+let badT;
+function badNote(card, l) {
+  clearTimeout(badT);
+  badT = setTimeout(() => {
+    const bad = l.url && !cleanUrl(l.url), cur = card.querySelector(".bad");
+    if (bad && !cur) card.insertAdjacentHTML("beforeend", `<p class="bad">That doesn't look like a web link. It won't show until it does.</p>`);
+    if (!bad && cur) cur.remove();
+  }, 500);
+}
+let lastRm = null;
+ed.addEventListener("click", (e) => {
+  if (e.target.id === "addLink") { P.links.push({ id: uid(), title: "", url: "", emoji: "", featured: false, on: true }); touched(true); const ins = ed.querySelectorAll("[data-l=title]"); ins[ins.length - 1]?.focus(); return; }
+  if (e.target.id === "avClear") { P.avatar = ""; touched(true); return; }
+  const pre = e.target.closest("[data-pre]"); if (pre) { P.theme = { ...PRESETS.find((x) => x.k === pre.dataset.pre) }; touched(true); return; }
+  const a = e.target.closest("[data-act]"); if (!a) return;
+  const i = P.links.findIndex((x) => x.id === a.closest(".lk").dataset.id);
+  if (a.dataset.act === "rm") { lastRm = { l: P.links.splice(i, 1)[0], i }; touched(true); setStatus("Link removed. Ctrl+Z (⌘Z) to undo."); return; }
+  if (a.dataset.act === "up" && i > 0) [P.links[i - 1], P.links[i]] = [P.links[i], P.links[i - 1]];
+  if (a.dataset.act === "down" && i < P.links.length - 1) [P.links[i + 1], P.links[i]] = [P.links[i], P.links[i + 1]];
+  touched(true);
+});
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "z" && lastRm && !e.target.closest("input,textarea")) { P.links.splice(lastRm.i, 0, lastRm.l); lastRm = null; touched(true); setStatus("Link's back."); }
+  if (e.key === "Escape") document.querySelectorAll(".dlg.show").forEach((d) => d.classList.remove("show"));
+});
+
+/* ---------- switching pages ---------- */
+function switchTo(h) {
+  st.cur = h; handleTyped = h;
+  if (!st.drafts[h]) st.drafts[h] = blank();
+  P = st.drafts[h]; stats = null; dirty = false; saveLocal();
+  drawAddr(); draw(); preview(); $("#hmsg").textContent = h ? "" : $("#hmsg").textContent;
+  if (h && st.keys[h]) load(h, st.keys[h]);
+}
+$("#mine").addEventListener("change", (e) => { if (e.target.id === "pick") switchTo(e.target.value); });
+$("#mine").addEventListener("click", (e) => {
+  if (e.target.id === "newPage") { st.drafts[""] = blank(); switchTo(""); $("#hmsg").textContent = ""; $("#handle").focus(); }
+  if (e.target.id === "delPage") $("#dlgDel").classList.add("show");
+});
+$("#delNo").addEventListener("click", () => $("#dlgDel").classList.remove("show"));
+$("#delYes").addEventListener("click", async () => {
+  const h = st.cur;
+  try { await api("delete", { handle: h, key: st.keys[h] }); delete st.keys[h]; delete st.drafts[h]; $("#dlgDel").classList.remove("show"); switchTo(""); setStatus(`Deleted /links/${h}.`); }
+  catch (err) { $("#dlgDel").classList.remove("show"); setStatus(err.message, true); }
+});
+
+async function load(h, key) {
+  try {
+    const r = await api("load", { handle: h, key });
+    if (st.cur !== h) return;
+    if (!dirty) { P = st.drafts[h] = cleanPage(r.page); }
+    stats = r.stats; if (r.email) $("#email").value = r.email;
+    saveLocal(); drawAddr(); draw(); preview(); setStatus(dirty ? "Unsaved changes." : "Up to date.");
+  } catch (err) {
+    setStatus(err.message, true);
+    if (/doesn't match|no page/.test(err.message)) { delete st.keys[h]; saveLocal(); drawAddr(); }
+  }
+}
+
+/* ---------- publish ---------- */
+$("#pub").addEventListener("click", async () => {
+  const btn = $("#pub");
+  let h = owned() ? st.cur : checkHandle(handleTyped);
+  if (!owned()) {
+    if (!handleTyped) { setStatus("Pick your address up top first.", true); $("#handle").focus(); return; }
+    if (!h.ok) { setStatus(h.reason, true); $("#handle").focus(); return; }
+    h = h.handle;
+  }
+  btn.disabled = true; setStatus(owned() ? "Saving…" : "Publishing…");
+  try {
+    const first = !owned();
+    const r = await api("publish", { handle: h, key: st.keys[h], page: P });
+    if (r.key) st.keys[h] = r.key;
+    if (st.cur !== h) { st.drafts[h] = P; delete st.drafts[""]; st.cur = h; }
+    P = st.drafts[h] = cleanPage(r.page); stats = r.stats; dirty = false; saveLocal();
+    drawAddr(); draw(); preview();
+    setStatus(first ? "You're live." : "Saved. It's live.");
+    if (first) showLive(h);
+  } catch (err) { setStatus(err.message, true); }
+  btn.disabled = false;
+});
+function showLive(h) {
+  const live = location.origin + "/links/" + h;
+  $("#liveUrl").textContent = live.replace(/^https?:\/\//, "");
+  $("#editUrl").textContent = location.origin + "/links/#edit=" + h + "." + st.keys[h];
+  $("#openLive").href = live;
+  $("#dlg").classList.add("show");
+}
+$("#dlg").addEventListener("click", async (e) => {
+  const c = e.target.closest("[data-copy]");
+  if (c) { const t = $("#" + c.dataset.copy).textContent; try { await navigator.clipboard.writeText(t.includes("#edit=") ? t : "https://" + t); c.textContent = "Copied"; } catch { c.textContent = "Select and copy it"; } setTimeout(() => (c.textContent = "Copy"), 2000); }
+});
+$("#saveEmail").addEventListener("click", async () => {
+  const em = $("#email").value.trim();
+  if (em && owned()) { try { await api("publish", { handle: st.cur, key: st.keys[st.cur], page: P, email: em }); } catch {} }
+  $("#dlg").classList.remove("show");
+});
+
+/* ---------- mobile preview ---------- */
+$("#pvbtn").addEventListener("click", () => { const s = $("#side").classList.toggle("show"); $("#pvbtn").textContent = s ? "Back to editing" : "Preview"; });
+
+/* ---------- start ---------- */
+const m = location.hash.match(/^#edit=([a-z0-9_-]+)\.([A-Za-z0-9_-]{20,})$/);
+if (m) { st.keys[m[1]] = m[2]; history.replaceState(null, "", location.pathname); switchTo(m[1]); }
+else { drawAddr(); draw(); preview(); if (owned()) load(st.cur, st.keys[st.cur]); }
+}
+</script>
+</body>
+</html>

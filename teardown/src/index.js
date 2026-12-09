@@ -5,6 +5,7 @@
 //   POST /teardown/api/email   { "leadId": "...", "email": "" }  ->  { ok }
 //   GET  /teardown/shot/<id>   the screenshot taken for a teardown
 //   GET  /teardown/admin       private leads table (and /teardown/admin/leads.csv)
+//   /links, /links/<name>      free link-in-bio pages (see links.js)
 //   GET  /                     the main site's homepage with the teardown band added (see home.js)
 //   everything else            static files from ./public
 
@@ -17,6 +18,7 @@ import { handleInboundEmail } from "./mail.js";
 import { handleAdmin } from "./admin.js";
 import { serveHome } from "./home.js";
 import { takeScreenshot, saveScreenshot, serveScreenshot } from "./shot.js";
+import { handleLinks } from "./links.js";
 
 const CACHE_TTL_SECONDS = 24 * 60 * 60;
 const EMAIL_SAVES_PER_IP_PER_DAY = 20;
@@ -243,6 +245,8 @@ export default {
         return fail(err);
       }
     }
+
+    if (pathname === "/links" || pathname.startsWith("/links/")) return handleLinks(request, env, ctx, pathname);
 
     if (pathname.startsWith("/teardown/shot/") && request.method === "GET") {
       return serveScreenshot(env, pathname.slice("/teardown/shot/".length));

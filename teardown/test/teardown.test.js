@@ -1213,3 +1213,41 @@ test("homepage copy edits apply to the real wording and do nothing once it chang
   const already = "<p>Award-winning filmmaker with new words.</p><span>Official Selection</span>";
   assert.equal(applyCopyEdits(already), already);
 });
+
+// ---------- free link pages ----------
+
+import { checkHandle, cleanPage, cleanUrl, pageBody } from "../public/links/render.js";
+
+test("link page addresses: sane names only, ours reserved", () => {
+  assert.equal(checkHandle("@MarlboroCoffee").handle, "marlborocoffee");
+  assert.equal(checkHandle("marlborocoffee").ok, true);
+  assert.equal(checkHandle("ab").ok, false);
+  assert.equal(checkHandle("bad name").ok, false);
+  assert.equal(checkHandle("-dash").ok, false);
+  assert.equal(checkHandle("teardown").ok, false);
+  assert.equal(checkHandle("admin").ok, false);
+});
+
+test("link pages only ever link to the web, mail or phone", () => {
+  assert.equal(cleanUrl("example.com/x"), "https://example.com/x");
+  assert.equal(cleanUrl("javascript:alert(1)"), "");
+  assert.equal(cleanUrl("data:text/html,hi"), "");
+  assert.equal(cleanUrl("localhost"), "");
+  assert.equal(cleanUrl("mailto:hi@example.com"), "mailto:hi@example.com");
+});
+
+test("link pages escape what people type and drop what they shouldn't send", () => {
+  const p = cleanPage({
+    name: "<img src=x onerror=alert(1)>", avatar: "data:image/svg+xml;base64,PHN2Zz4=",
+    links: [{ title: "<b>hi</b>", url: "example.com" }, { title: "bad", url: "javascript:alert(1)" }],
+    theme: { bg: "red;}</style><script>", style: "evil", font: "Comic Sans" },
+  });
+  assert.equal(p.avatar, "");
+  assert.equal(p.theme.bg, "#0b1a33");
+  assert.equal(p.theme.style, "fill");
+  const html = pageBody(p);
+  assert.ok(!html.includes("<img src=x"));
+  assert.ok(!html.includes("<b>hi</b>"));
+  assert.ok(!html.includes("javascript:"));
+  assert.ok(html.includes("&lt;b&gt;hi&lt;/b&gt;"));
+});
