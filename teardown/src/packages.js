@@ -61,7 +61,7 @@ const CONTENT_FIELDS = [
     hint: "Templates and captions are written for these." },
   { key: "handles", label: "Links to your accounts", type: "textarea", max: 500, hint: "So we can see what you've posted and how it did." },
   { key: "voice", label: "How do you talk to customers?", type: "textarea", required: true, max: 700,
-    hint: "Paste a caption or email you wrote that sounds like you. We match it so the 30 captions don't sound like a robot." },
+    hint: "Paste a caption or email you wrote that sounds like you. We match it so the 10 captions don't sound like a robot." },
   { key: "topics", label: "What should the posts be about?", type: "textarea", required: true, max: 700,
     hint: "Services to push, questions customers always ask, promotions coming up, things you're proud of." },
 ];
@@ -134,9 +134,9 @@ export const PACKAGES = [
   {
     slug: "content-kit", name: "Content Kit", price: 399, days: 5, cta: "Fix my content",
     for: "For when you never know what to post.",
-    gets: ["30 branded post templates", "30 captions written in your voice", "Ready to schedule: a month of posts"],
+    gets: ["10 branded post templates", "10 captions written in your voice", "Ready to schedule: 10 posts, done"],
     steps: STEPS(5, 3),
-    examples: ["A month of posts, laid out", "Post templates", "Captions in your voice"],
+    examples: ["10 posts, laid out", "Post templates", "Captions in your voice"],
     fields: [...BASICS, ...CONTENT_FIELDS],
   },
   {
@@ -154,7 +154,7 @@ export const PACKAGES = [
   {
     slug: "everything", name: "I Hate Everything", price: 1499, days: 10, cta: "Fix all of it",
     for: "The full overhaul. One team, one timeline.",
-    gets: ["Brand Kit: logo, colors, fonts, guide, 10 templates", "Ad Pack: 10 ads in every size", "Content Kit: 30 posts and 30 captions", "A new one-page website", "A kickoff call or visit if you want one"],
+    gets: ["Brand Kit: logo, colors, fonts, guide, 10 templates", "Ad Pack: 10 ads in every size", "Content Kit: 10 posts and 10 captions", "A new one-page website", "A kickoff call or visit if you want one"],
     steps: [
       { title: "You order", text: "One form covers all four pieces, about ten minutes. Then you pay one flat price at secure checkout.",
         invoice: { title: "You order", text: "One form covers all four pieces. About ten minutes. Then we email one flat-price invoice." } },

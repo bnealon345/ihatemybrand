@@ -171,6 +171,13 @@ const BAND = `
 // wording is still there, so once the main site itself is updated these quietly stop doing anything.
 // When the main site's source is next edited, make the same changes there and delete these.
 const COPY_EDITS = [
+  // Content Kit is 10 templates and 10 captions (it was 30). These catch the main site's own wording.
+  { find: /30 branded post templates/g, replace: "10 branded post templates" },
+  { find: /30 captions written in your voice/g, replace: "10 captions written in your voice" },
+  { find: /Ready to schedule: a month of posts/g, replace: "Ready to schedule: 10 posts, done" },
+  { find: /30 posts and 30 captions/g, replace: "10 posts and 10 captions" },
+  { find: /30 (posts|captions|templates|post templates)/g, replace: "10 $1" },
+  { find: /[Aa] (full )?month of (posts|content)/g, replace: "10 posts" },
   {
     // Work section heading and intro: the big names are the credentials, not the whole pitch.
     find: /<h2>Proof,<br>not promises\.<\/h2>/,
