@@ -77,7 +77,7 @@ html,body{overflow-x:clip}
 .ihmb-hl{display:inline-block;background:var(--lime);color:var(--navy);padding:.08em .16em .04em;line-height:1;border-radius:.06em;transform:rotate(-1.5deg)}
 /* Before/after slider: the mocked-up bad logo against the real one. */
 .ba .ihmb-real{background:#f4f5f7;padding:clamp(14px,3vw,36px)}
-.ba .ihmb-real img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain}
+.ba .ihmb-real img{position:absolute;inset:clamp(14px,3vw,36px);width:calc(100% - 2*clamp(14px,3vw,36px));height:calc(100% - 2*clamp(14px,3vw,36px));object-fit:contain}
 .ihmb-ugly{position:relative;transform:rotate(-3deg)}
 .ihmb-ugly .t{filter:drop-shadow(4px 4px 0 #000)}
 .ihmb-ugly .burst{display:inline-block;margin-top:14px;padding:8px 16px;background:#ff0;border:3px dashed #f00;color:#f00;font-weight:700;font-size:clamp(12px,1.6vw,22px);transform:rotate(6deg);text-transform:uppercase}
