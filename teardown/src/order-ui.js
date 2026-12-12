@@ -32,7 +32,7 @@ function panel(pkg, isOpen, checkout) {
   return `<article class="ihx-panel${isOpen ? " on" : ""}" id="breakdown-${pkg.slug}" data-ihx-panel="${pkg.slug}">
     <div class="ihx-panel-h">
       <div><h3>${esc(pkg.name)}</h3><p class="ihx-for">${esc(pkg.for)}</p></div>
-      <div class="ihx-price"><b>${pkg.priceLabel}</b><span>${pkg.days} days</span>${saving}</div>
+      <div class="ihx-price"><b>${pkg.priceLabel}</b><span>${pkg.daysLabel}</span>${saving}</div>
     </div>
     <div class="ihx-cols">
       <div><h4>What you get</h4><ul class="ihx-ticks">${pkg.gets.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>${pkg.note ? `<p class="ihx-small">${esc(pkg.note)}</p>` : ""}</div>

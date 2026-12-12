@@ -53,7 +53,7 @@ export async function createCheckout(env, order, origin) {
     "line_items[0][price_data][currency]": "usd",
     "line_items[0][price_data][unit_amount]": String(order.price * 100),
     "line_items[0][price_data][product_data][name]": `${order.package_name} for ${order.business}`.slice(0, 250),
-    "line_items[0][price_data][product_data][description]": `I Hate My Brand order ${orderNumber(order)}${pkg ? `. Done in ${pkg.days} days from payment.` : ""}`,
+    "line_items[0][price_data][product_data][description]": `I Hate My Brand order ${orderNumber(order)}${pkg ? `. Done in ${pkg.daysLabel} from payment.` : ""}`,
     customer_email: order.email,
     client_reference_id: order.id,
     "metadata[order_id]": order.id,
@@ -201,7 +201,7 @@ function thanksPaid(order) {
 <ol>
   <li>Your receipt is on its way to ${esc(order.email)}.</li>
   ${kickoff ? "<li>We'll email you times for your kickoff.</li>" : ""}
-  <li>Work starts now. ${pkg ? `It's done in ${pkg.days} days, and you'll see a first draft before that.` : ""}</li>
+  <li>Work starts now. ${pkg ? `It's done in ${pkg.daysLabel}, and you'll see a first draft before that.` : ""}</li>
   <li>Thought of something else? Email <a class="plain" href="mailto:hello@ihatemybrand.com">hello@ihatemybrand.com</a> with your order number.</li>
 </ol>`);
 }

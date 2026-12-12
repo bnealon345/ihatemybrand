@@ -215,7 +215,7 @@
           w.querySelector("input").value = draft.filesLink || "";
           return w;
         })(),
-        el("div", { class: "ihx-sum" }, [el("div", null, [p.name + " ", el("span", { id: "ihx-sumdays", text: "· done in " + p.days + " days" })]), el("div", { id: "ihx-sumprice", text: p.priceLabel })]),
+        el("div", { class: "ihx-sum" }, [el("div", null, [p.name + " ", el("span", { id: "ihx-sumdays", text: "· done in " + (p.daysLabel || p.days + " days") })]), el("div", { id: "ihx-sumprice", text: p.priceLabel })]),
         el("p", { class: "ihx-hint", text: DATA.checkout
           ? "Next you'll pay on our secure checkout, run by Stripe. We never see your card. Work starts as soon as it's paid. Full refund any time before your first draft."
           : "Nothing is charged now. We email you one flat-price invoice, and work starts when it's paid. Full refund any time before your first draft." })
@@ -227,7 +227,7 @@
     var msg = el("span", { class: "ihx-msg", role: "alert" });
     var back = el("button", { class: "ihx-btn ihx-ghost", type: "button", text: "Back" });
     var next = el("button", { class: "ihx-btn", type: "button" });
-    var subtitle = el("p", { text: p.priceLabel + " · " + p.days + " days" });
+    var subtitle = el("p", { text: p.priceLabel + " · " + (p.daysLabel || p.days + " days") });
     modal.appendChild(el("div", { class: "ihx-box" }, [
       el("div", { class: "ihx-head" }, [
         el("div", null, [el("h2", { id: "ihx-title", text: p.name }), subtitle]),
@@ -317,7 +317,7 @@
         el("ol", null, [
           el("li", { text: "We email one flat-price invoice for " + money(order.price) + " to " + email + "." }),
           kickoff ? el("li", { text: "We also email you times for your kickoff." }) : null,
-          el("li", { text: "Work starts the day it's paid. First draft follows, done in " + order.days + " days." }),
+          el("li", { text: "Work starts the day it's paid. First draft follows, done in " + (order.daysLabel || order.days + " days") + "." }),
           el("li", { text: "Thought of something else? Reply to the invoice email or write to hello@ihatemybrand.com." })
         ]),
         failed.length ? el("p", { class: "ihx-msg", text: "These files didn't upload: " + failed.join(", ") + ". Please email them to hello@ihatemybrand.com with your order number." }) : null,

@@ -179,6 +179,8 @@ const BAND = `
 // wording is still there, so once the main site itself is updated these quietly stop doing anything.
 // When the main site's source is next edited, make the same changes there and delete these.
 const COPY_EDITS = [
+  // Client websites are handed over, not hosted by us.
+  { find: /Hosted free[,.] no monthly fee/gi, replace: "Yours to keep. No monthly fee to us" },
   // Content Kit is 10 templates and 10 captions (it was 30). These catch the main site's own wording.
   { find: /30 branded post templates/g, replace: "10 branded post templates" },
   { find: /30 captions written in your voice/g, replace: "10 captions written in your voice" },
@@ -431,6 +433,14 @@ export function applyCopyEdits(html) {
 /** What the main site's file says today. Only used to find the numbers to replace. */
 const OLD_PRICES = { logo: 249, "brand-kit": 599, "ad-pack": 299, "content-kit": 399, website: 999, everything: 1999 };
 const OLD_BUNDLE_SAVING = 297;
+// The turnaround each card on the main site shows. A package whose promise in src/packages.js reads
+// differently ("3 to 5 business days") has its card and captions brought in line.
+const OLD_DAYS = { logo: 3, "brand-kit": 5, "ad-pack": 3, "content-kit": 5, website: 7, everything: 10 };
+const oldDaysLabel = (pkg) => `${OLD_DAYS[pkg.slug]} days`;
+function swapDays(text, pkg) {
+  if (!OLD_DAYS[pkg.slug] || pkg.daysLabel === oldDaysLabel(pkg)) return text;
+  return text.replace(new RegExp(`(^|[^0-9])${OLD_DAYS[pkg.slug]} days\\b`, "g"), `$1${pkg.daysLabel}`);
+}
 const OLD_FIVE_PAGE_PRICE = 1999; // "(5 pages: $1,999)" on the Website card
 
 const ORDER_LINK = /href=(["'])mailto:hello@ihatemybrand\.com\?subject=([^"']*)\1/gi;
@@ -473,6 +483,7 @@ export function applyPriceEdits(html) {
     card = swapNumber(card, OLD_PRICES[button.pkg.slug], button.pkg.price);
     if (button.pkg.slug === "everything") card = swapNumber(card, OLD_BUNDLE_SAVING, BUNDLE_SAVING);
     if (button.pkg.slug === "website") card = swapNumber(card, OLD_FIVE_PAGE_PRICE, FIVE_PAGE_PRICE);
+    card = swapDays(card, button.pkg);
     out += html.slice(cursor, from) + card
       + `href="/teardown/order?package=${button.pkg.slug}" data-ihmb-order="${button.pkg.slug}"`;
     cursor = button.end;
@@ -481,9 +492,12 @@ export function applyPriceEdits(html) {
 
   // Mentions outside the cards, such as the "Logo Fix · $249 · 3 days" caption under the before/after slider.
   for (const pkg of PACKAGES) {
+    const name = pkg.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (OLD_DAYS[pkg.slug] && pkg.daysLabel !== oldDaysLabel(pkg)) {
+      out = out.replace(new RegExp(`(${name}\\s*(?:·|&middot;|&#183;)\\s*\\$[0-9,]+\\s*(?:·|&middot;|&#183;)\\s*)${OLD_DAYS[pkg.slug]} days\\b`, "g"), `$1${pkg.daysLabel}`);
+    }
     const old = OLD_PRICES[pkg.slug];
     if (old === pkg.price) continue;
-    const name = pkg.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     out = out.replace(new RegExp(`(${name}\\s*(?:·|&middot;|&#183;|-|:)\\s*\\$)${withCommas(old).replace(/,/g, ",?")}(?![0-9])`, "g"), `$1${withCommas(pkg.price)}`);
   }
   return out;

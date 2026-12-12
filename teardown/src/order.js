@@ -152,7 +152,7 @@ async function handleOrder(request, env, ctx) {
   else await afterwards;
 
   return json({
-    ok: true, orderId: order.id, number: orderNumber(order), uploadToken: env.TEARDOWN_KV ? order.upload_token : null, price, days: pkg.days,
+    ok: true, orderId: order.id, number: orderNumber(order), uploadToken: env.TEARDOWN_KV ? order.upload_token : null, price, days: pkg.days, daysLabel: pkg.daysLabel,
     // Where the browser goes next to pay. Absent until Stripe is connected, and the form then promises an invoice instead.
     checkoutUrl: checkoutOn(env) ? `/teardown/order/pay?order=${order.id}&k=${order.pay_key}` : null,
   });
@@ -217,7 +217,7 @@ async function handleOrderFile(request, env) {
 // ---------- the guide ----------
 
 function guideSystem(checkout) {
-  const list = PACKAGES.map((p) => `- ${p.name} [${p.slug}]: ${p.priceLabel}, ${p.days} days. ${p.for} Includes: ${p.gets.join("; ")}.`).join("\n");
+  const list = PACKAGES.map((p) => `- ${p.name} [${p.slug}]: ${p.priceLabel}, ${p.daysLabel}. ${p.for} Includes: ${p.gets.join("; ")}.`).join("\n");
   return `You are the guide on ihatemybrand.com, the site of I Hate My Brand: a two-person studio (Ned Rossi and Brian Nealon) that fixes logos, brand kits, ads, content and websites for US businesses at flat prices, with no sales calls.
 
 Your job: work out what this visitor actually needs, point them to ONE package, and tell them what to have ready so their order goes smoothly.

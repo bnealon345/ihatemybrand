@@ -176,7 +176,7 @@ function nextStep(row, pkg, checkout) {
     case "invoiced":
       return "Waiting on payment. When it lands, change the status to “Paid: start work”.";
     case "paid":
-      return `Paid. Start the work and change the status to “In progress”. ${pkg ? `It's due ${pkg.days} days from payment.` : ""}`;
+      return `Paid. Start the work and change the status to “In progress”. ${pkg ? `It's due ${pkg.daysLabel} from payment.` : ""}`;
     case "in_progress":
       return "Being made. When the first draft goes to the client, change the status to “Draft sent”.";
     case "draft_sent":

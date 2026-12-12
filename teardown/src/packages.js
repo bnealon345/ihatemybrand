@@ -97,21 +97,23 @@ const FILES_HINTS = {
   everything: "Your logo, photos of your work, team and place, old ads, and any text you want used.",
 };
 
-const STEPS = (days, draftDay) => [
+// `doneIn` is the wording of the promise. Most packages are a flat number of days; a few are a range.
+const RANGE_3_5 = "3 to 5 business days";
+const STEPS = (days, draftDay, doneIn = `${days} days`) => [
   { title: "You order", text: "Fill in the form. It takes about five minutes. No call." },
   // Shown when checkout is on. The "invoice" wording is used until Stripe is connected.
   { title: "You pay", text: "One flat price at secure checkout. Work starts right away.",
     invoice: { title: "We invoice", text: "You get one flat-price invoice by email. Work starts the day it's paid." } },
   { title: `First draft by day ${draftDay}`, text: "You see real work, not a mood board." },
-  { title: `Done in ${days} days`, text: "One round of changes is included. Then the final files are yours." },
+  { title: `Done in ${doneIn}`, text: "One round of changes is included. Then the final files are yours." },
 ];
 
 export const PACKAGES = [
   {
-    slug: "logo", name: "Logo Fix", price: 249, days: 3, cta: "Fix my logo",
+    slug: "logo", name: "Logo Fix", price: 249, days: 5, daysLabel: RANGE_3_5, cta: "Fix my logo",
     for: "For a logo you don't like.",
     gets: ["3 different logo directions to choose from", "1 round of changes on the one you pick", "Final files in SVG, PNG and PDF", "Light and dark versions"],
-    steps: STEPS(3, 2),
+    steps: STEPS(5, 2, RANGE_3_5),
     examples: ["3 logo directions", "Light and dark versions", "The logo in use"],
     fields: [...BASICS, ...LOGO_FIELDS],
   },
@@ -124,25 +126,25 @@ export const PACKAGES = [
     fields: [...BASICS, ...LOGO_FIELDS, ...BRAND_FIELDS],
   },
   {
-    slug: "ad-pack", name: "Ad Pack", price: 299, days: 3, cta: "Fix my ads",
+    slug: "ad-pack", name: "Ad Pack", price: 299, days: 5, daysLabel: RANGE_3_5, cta: "Fix my ads",
     for: "For ads that get ignored.",
     gets: ["10 static ads", "Sized for Meta, Google and LinkedIn", "2 headline versions of each, so you can test", "Files ready to upload"],
-    steps: STEPS(3, 2),
+    steps: STEPS(5, 2, RANGE_3_5),
     examples: ["A set of 10 ads", "The same ad in 3 sizes", "Two headline versions"],
     fields: [...BASICS, ...AD_FIELDS],
   },
   {
-    slug: "content-kit", name: "Content Kit", price: 399, days: 5, cta: "Fix my content",
+    slug: "content-kit", name: "Content Kit", price: 399, days: 5, daysLabel: RANGE_3_5, cta: "Fix my content",
     for: "For when you never know what to post.",
     gets: ["10 branded post templates", "10 captions written in your voice", "Ready to schedule: 10 posts, done"],
-    steps: STEPS(5, 3),
+    steps: STEPS(5, 3, RANGE_3_5),
     examples: ["10 posts, laid out", "Post templates", "Captions in your voice"],
     fields: [...BASICS, ...CONTENT_FIELDS],
   },
   {
     slug: "website", name: "Website", price: WEBSITE_PRICE, days: 7, cta: "Fix my website",
     for: "For a site that looks ten years old.",
-    gets: ["A new one-page site", "Built for phones first, and fast", "Hosted free. No monthly fee"],
+    gets: ["A new one-page site", "Built for phones first, and fast", "Yours to keep. No monthly fee to us"],
     // Shown under the list as a side note, not as something included.
     note: `Need more than one page? A five-page site is ${money(FIVE_PAGE_PRICE)}. You pick the size in the form.`,
     steps: STEPS(7, 4),
@@ -176,6 +178,8 @@ export const PACKAGES = [
 
 for (const p of PACKAGES) {
   p.priceLabel = money(p.price);
+  // How long it takes, as the client reads it. `days` stays a number: the longest it can take.
+  p.daysLabel = p.daysLabel || `${p.days} days`;
   p.filesHint = FILES_HINTS[p.slug];
 }
 
@@ -211,7 +215,7 @@ export function stepsFor(pkg, checkout) {
 /** The catalog as the browser needs it. Nothing private is in here. */
 export function publicCatalog({ checkout = false } = {}) {
   return PACKAGES.map((p) => ({
-    slug: p.slug, name: p.name, price: p.price, priceLabel: p.priceLabel, days: p.days, cta: p.cta, for: p.for,
+    slug: p.slug, name: p.name, price: p.price, priceLabel: p.priceLabel, days: p.days, daysLabel: p.daysLabel, cta: p.cta, for: p.for,
     gets: p.gets, note: p.note || null, steps: stepsFor(p, checkout), examples: p.examples, fields: p.fields, filesHint: p.filesHint,
     optionPrices: p.optionPrices || null,
   }));

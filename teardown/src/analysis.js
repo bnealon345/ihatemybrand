@@ -7,7 +7,7 @@ const DEFAULT_MODEL = "claude-sonnet-5-5";
 // The offers on ihatemybrand.com, read from the one catalog so a price change there reaches the lead read too.
 import { PACKAGES as CATALOG } from "./packages.js";
 
-export const PACKAGES = CATALOG.map((p) => ({ name: p.name, price: p.priceLabel, days: p.days }));
+export const PACKAGES = CATALOG.map((p) => ({ name: p.name, price: p.priceLabel, days: p.daysLabel }));
 
 const SYSTEM = `You are the sales analyst for I Hate My Brand, a two-person brand studio that fixes logos, brand kits, ads, content and websites for US businesses at flat prices with no sales calls.
 
@@ -56,7 +56,7 @@ export async function runLeadAnalysis(page, note, env, fetchImpl = fetch) {
   const { bodyText, images, ...facts } = page;
   const user = [
     "PACKAGES:",
-    PACKAGES.map((p) => `- ${p.name}: ${p.price}, ${p.days} days`).join("\n"),
+    PACKAGES.map((p) => `- ${p.name}: ${p.price}, ${p.days}`).join("\n"),
     "",
     "THE NOTE THE VISITOR WAS SHOWN:",
     JSON.stringify({ problem: note.problem, why: note.why, fix: note.fix, rewrite: note.rewrite || null }),
