@@ -19,6 +19,12 @@ const CSS = `
 nav a.tdn{display:inline-flex;align-items:center;gap:8px;color:var(--paper);font-weight:700}
 nav a.tdn i{font-family:var(--mono);font-style:normal;font-weight:500;font-size:10px;letter-spacing:.14em;text-transform:uppercase;background:var(--lime);color:var(--navy);padding:3px 7px;border-radius:999px}
 
+/* Top-left logo: just the speech bubble in lime with a white thumb. No lime square behind it and no navy. */
+header .lockup .mark{background:transparent;padding:0}
+header .lockup .mark svg{width:100%;height:100%}
+header .lockup .mark svg>path{fill:var(--lime)}
+header .lockup .mark .thumb *{fill:#fff}
+
 /* Less air between the top bar and the headline. The main site's spacing allowed for the small line above the headline, which is removed below. */
 section.hero{padding-top:clamp(20px,3.2vw,48px)}
 /* The headline is capped a little lower than the main site's 200px so both lines fit beside the thumb. */
@@ -36,7 +42,7 @@ section.hero{padding-top:clamp(20px,3.2vw,48px)}
 .tdb{position:relative;background:var(--lime);color:var(--navy);margin-bottom:clamp(56px,7vw,96px)}
 .tdb .wrap{position:relative;padding-top:clamp(56px,7vw,92px);padding-bottom:clamp(60px,7vw,96px)}
 .tdb :focus-visible{outline-color:var(--navy)}
-.tdb .eyebrow{color:var(--navy);font-size:13px;letter-spacing:.2em;padding-right:190px}
+.tdb .tdb-label{display:inline-block;background:var(--navy);color:var(--lime);font-weight:800;font-size:clamp(16px,1.5vw,20px);letter-spacing:.08em;text-transform:uppercase;line-height:1;padding:10px 18px;border-radius:999px}
 .tdb h2{font-size:clamp(44px,8.6vw,124px);line-height:.98;letter-spacing:-.025em;margin-top:20px}
 .tdb h2 em{font-style:normal;display:inline-block;background:var(--navy);color:#fff;padding:0 .14em .04em;transform:rotate(-1.5deg)}
 .tdb-tag{font-size:clamp(28px,3.4vw,44px);line-height:1.15;margin-top:22px}
@@ -56,7 +62,6 @@ section.hero{padding-top:clamp(20px,3.2vw,48px)}
 @media (max-width:980px){nav a.tdn{display:none}}
 @media (max-width:640px){
   .hero h1 .ihmb-thumb{float:none;width:1.15em;height:1.15em;margin:0 0 .2em}
-  .tdb .eyebrow{padding-right:120px}
   .tdb-badge{width:112px;height:112px;top:-44px;border-width:4px;box-shadow:5px 5px 0 var(--navy)}
   .tdb-badge b{font-size:32px}
   .tdb-badge span{font-size:9px;margin-top:5px}
@@ -76,7 +81,7 @@ const BAND = `
 <section class="tdb" id="teardown" aria-labelledby="tdb-h">
   <div class="wrap">
     <div class="tdb-badge" aria-hidden="true"><b>Free</b><span>20 seconds</span></div>
-    <span class="eyebrow">Not sure what's wrong? · Free brand teardown</span>
+    <span class="tdb-label">Free teardown</span>
     <h2 id="tdb-h">Drop your website. We'll tell you <em>what's broken.</em></h2>
     <p class="serif tdb-tag">It's free. It might sting.</p>
     <form action="/teardown/" method="get">
