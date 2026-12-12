@@ -104,7 +104,8 @@ const STEPS = (days, draftDay, doneIn = `${days} days`) => [
   // Shown when checkout is on. The "invoice" wording is used until Stripe is connected.
   { title: "You pay", text: "One flat price at secure checkout. Work starts right away.",
     invoice: { title: "We invoice", text: "You get one flat-price invoice by email. Work starts the day it's paid." } },
-  { title: `First draft by day ${draftDay}`, text: "You see real work, not a mood board." },
+  // A package with a range instead of a fixed day count promises no draft day (pass null).
+  { title: draftDay ? `First draft by day ${draftDay}` : "First draft, then your changes", text: "You see real work, not a mood board." },
   { title: `Done in ${doneIn}`, text: "One round of changes is included. Then the final files are yours." },
 ];
 
@@ -113,7 +114,7 @@ export const PACKAGES = [
     slug: "logo", name: "Logo Fix", price: 249, days: 5, daysLabel: RANGE_3_5, cta: "Fix my logo",
     for: "For a logo you don't like.",
     gets: ["3 different logo directions to choose from", "1 round of changes on the one you pick", "Final files in SVG, PNG and PDF", "Light and dark versions"],
-    steps: STEPS(5, 2, RANGE_3_5),
+    steps: STEPS(5, null, RANGE_3_5),
     examples: ["3 logo directions", "Light and dark versions", "The logo in use"],
     fields: [...BASICS, ...LOGO_FIELDS],
   },
@@ -129,7 +130,7 @@ export const PACKAGES = [
     slug: "ad-pack", name: "Ad Pack", price: 299, days: 5, daysLabel: RANGE_3_5, cta: "Fix my ads",
     for: "For ads that get ignored.",
     gets: ["10 static ads", "Sized for Meta, Google and LinkedIn", "2 headline versions of each, so you can test", "Files ready to upload"],
-    steps: STEPS(5, 2, RANGE_3_5),
+    steps: STEPS(5, null, RANGE_3_5),
     examples: ["A set of 10 ads", "The same ad in 3 sizes", "Two headline versions"],
     fields: [...BASICS, ...AD_FIELDS],
   },
@@ -137,7 +138,7 @@ export const PACKAGES = [
     slug: "content-kit", name: "Content Kit", price: 399, days: 5, daysLabel: RANGE_3_5, cta: "Fix my content",
     for: "For when you never know what to post.",
     gets: ["10 branded post templates", "10 captions written in your voice", "Ready to schedule: 10 posts, done"],
-    steps: STEPS(5, 3, RANGE_3_5),
+    steps: STEPS(5, null, RANGE_3_5),
     examples: ["10 posts, laid out", "Post templates", "Captions in your voice"],
     fields: [...BASICS, ...CONTENT_FIELDS],
   },

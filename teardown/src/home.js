@@ -179,6 +179,8 @@ const BAND = `
 // wording is still there, so once the main site itself is updated these quietly stop doing anything.
 // When the main site's source is next edited, make the same changes there and delete these.
 const COPY_EDITS = [
+  // FAQ, "Who actually makes my stuff?": the founders direct, check and approve every order.
+  { find: /The two of us create every order/g, replace: "Every order is directed, checked and approved by the two of us" },
   // Client websites are handed over, not hosted by us.
   { find: /Hosted free[,.] no monthly fee/gi, replace: "Yours to keep. No monthly fee to us" },
   // Content Kit is 10 templates and 10 captions (it was 30). These catch the main site's own wording.
