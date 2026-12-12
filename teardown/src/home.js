@@ -34,33 +34,58 @@ header .lockup .mark .thumb *{fill:var(--navy)}
 #team .person .body p{font-size:clamp(18px,1.45vw,21px);line-height:1.55}
 #team .role,#team .laurels span{font-size:14px}
 
-/* ---- Work: the projects are cards that pin as you scroll, each sliding over the one before. ---- */
-@media (min-width:900px) and (min-height:720px) and (prefers-reduced-motion:no-preference){
-  #work .case{position:sticky;top:calc(98px + var(--i,0)*16px);background:#132849;border:1px solid var(--line);border-radius:28px;padding:clamp(22px,2.6vw,40px);margin-top:30px;box-shadow:0 -22px 44px rgba(5,12,26,.6)}
-  /* No fade-in on the cards: a half-faded card shows the one underneath through it. */
-  .js #work .case[data-r]{opacity:1;transform:none;transition:none}
-  #work .case:nth-child(3){--i:1}
-  #work .case:nth-child(4){--i:2}
-  #work .wrap{padding-bottom:40px}
-}
+/* ---- Work: the projects are cards that pin as you scroll, each sliding over the one before.
+   The script only switches this on (class ihw-stack) when every card fits on screen. ---- */
+#work.ihw-stack .case{position:sticky;top:calc(98px + var(--i,0)*16px);background:#132849;border:1px solid var(--line);border-radius:28px;padding:clamp(22px,2.6vw,40px);margin-top:30px;box-shadow:0 -22px 44px rgba(5,12,26,.6)}
+/* No fade-in on the cards: a half-faded card shows the one underneath through it. */
+.js #work.ihw-stack .case[data-r]{opacity:1;transform:none;transition:none}
+#work.ihw-stack .case:nth-child(3){--i:1}
+#work.ihw-stack .case:nth-child(4){--i:2}
+#work.ihw-stack .wrap{padding-bottom:40px}
 #work .shot{overflow:hidden}
 #work .shot img{transition:transform .7s cubic-bezier(.2,.7,.2,1)}
 #work .shot:hover img{transform:scale(1.05)}
-/* More work: a strip of pieces that drifts sideways as the page scrolls. On phones it is a swipeable row. */
+/* More work: rows of pieces that drift sideways as the page scrolls. On phones each row swipes. */
 .ihw{padding:clamp(40px,5vw,72px) 0 0}
-.ihw-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:22px}
-.ihw-head h3{font-size:clamp(28px,3.4vw,48px);line-height:1;margin:10px 0 0}
-.ihw-head p{margin:0;color:var(--sky,#b4c9e8);font-size:17px}
-.ihw-view{overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 var(--pad)}
+.ihw-head{margin-bottom:8px}
+.ihw-head h3{font-size:clamp(28px,3.4vw,48px);line-height:1.02;margin:10px 0 0}
+.ihw-row{margin-top:clamp(26px,3vw,44px)}
+.ihw-label{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:0 auto 12px}
+.ihw-label b{font-size:clamp(20px,1.8vw,26px)}
+.ihw-label span{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b4c9e8}
+.ihw-view{overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:6px var(--pad)}
 .ihw-view::-webkit-scrollbar{display:none}
 .ihw-track{display:flex;gap:18px;list-style:none;margin:0;padding:0;width:max-content;will-change:transform}
 .ihw-track li{scroll-snap-align:center;flex:none}
-.ihw-track figure{margin:0}
-.ihw-track img{display:block;height:clamp(210px,27vw,360px);width:auto;border-radius:20px;border:1px solid var(--line);background:#0e2040}
-.ihw-track figcaption{margin-top:10px;display:flex;gap:10px;align-items:baseline}
-.ihw-track figcaption b{font-size:17px}
-.ihw-track figcaption span{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--sky,#b4c9e8)}
-.ihw.moving .ihw-view{overflow:hidden}
+.ihw-tile{display:block;padding:0;border:0;background:none;cursor:zoom-in;border-radius:20px;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.ihw-tile:hover{transform:translateY(-6px) rotate(-1deg)}
+.ihw-track li:nth-child(even) .ihw-tile:hover{transform:translateY(-6px) rotate(1deg)}
+.ihw-tile img{display:block;height:clamp(230px,28vw,380px);width:auto;border-radius:20px;border:1px solid var(--line);background:#0e2040}
+.ihw-row.moving .ihw-view{overflow:hidden}
+.ihw-box{border:0;padding:0;background:transparent;max-width:100vw;max-height:100dvh;width:100vw;height:100dvh;display:none;align-items:center;justify-content:center;gap:14px;color:#fff}
+.ihw-box[open]{display:flex}
+.ihw-box::backdrop{background:rgba(5,12,26,.9)}
+.ihw-box figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:min(1100px,calc(100vw - 150px))}
+.ihw-box figure img{max-width:100%;max-height:calc(100dvh - 110px);width:auto;height:auto;border-radius:16px}
+.ihw-box figcaption{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.ihw-box button{font:inherit;font-size:24px;line-height:1;width:52px;height:52px;flex:none;border-radius:50%;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer}
+.ihw-box button:hover{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.ihw-box .ihw-x{position:absolute;top:18px;right:18px}
+@media (max-width:700px){.ihw-box figure{max-width:calc(100vw - 24px)}.ihw-box .ihw-prev,.ihw-box .ihw-next{position:absolute;bottom:18px}.ihw-box .ihw-prev{left:calc(50% - 62px)}.ihw-box .ihw-next{left:calc(50% + 10px)}.ihw-box figure img{max-height:calc(100dvh - 190px)}}
+/* The band of things we fix. */
+.iht{overflow:hidden;background:var(--lime);color:var(--navy);border-block:3px solid var(--navy);padding:14px 0;transform:rotate(-1.2deg) scale(1.03);margin:clamp(18px,3vw,40px) 0}
+.iht-track{display:flex;align-items:center;gap:26px;width:max-content;white-space:nowrap;will-change:transform}
+.iht-track span{font-weight:900;font-stretch:75%;text-transform:uppercase;font-size:clamp(26px,3.4vw,52px);line-height:1}
+.iht-track i{font-style:normal;font-size:clamp(14px,1.6vw,22px)}
+/* Cards and steps arrive one after another when their section scrolls in. */
+.js .rants[data-r] .rant,.js .steps[data-r] .step{opacity:0;transform:translateY(26px) rotate(-1.2deg);transition:opacity .6s,transform .7s cubic-bezier(.2,.7,.2,1)}
+.js .rants[data-r].in .rant,.js .steps[data-r].in .step{opacity:1;transform:none}
+.js .rants[data-r] .rant:nth-child(2),.js .steps[data-r] .step:nth-child(2){transition-delay:.12s}
+.js .rants[data-r] .rant:nth-child(3),.js .steps[data-r] .step:nth-child(3){transition-delay:.24s}
+.js .rants[data-r] .rant:nth-child(4),.js .steps[data-r] .step:nth-child(4){transition-delay:.36s}
+.rant{transition:transform .3s}
+.rant:hover{transform:translateY(-6px) rotate(-1deg)}
+@media (prefers-reduced-motion:reduce){.js .rants[data-r] .rant,.js .steps[data-r] .step{opacity:1;transform:none;transition:none}.ihw-tile:hover,.rant:hover{transform:none}.iht{transform:none}}
 /* Scrolling off the hero flips the thumb up and turns "hate" into "love". */
 .hero h1.ihmb-loved .ihmb-thumb .thumb{transform:rotate(180deg)}
 .hero h1.ihmb-loved .swap.hov .a{opacity:0;transform:translateY(.25em)}
@@ -146,6 +171,24 @@ const BAND = `
 // When the main site's source is next edited, make the same changes there and delete these.
 const COPY_EDITS = [
   {
+    // Work section heading and intro: the big names are the credentials, not the whole pitch.
+    find: /<h2>Proof,<br>not promises\.<\/h2>/,
+    replace: "<h2>Big-name work.<br><span class=\"lime\">Small-business prices.</span></h2>",
+  },
+  {
+    find: /<p>Logos, event brands and content our team has built for foundations, pro athletes and Fortune 50 brands\.<\/p>/,
+    replace: "<p>The team that built brands for pro athletes and Fortune 50 companies now fixes small-business brands, from $249.</p>",
+  },
+  {
+    // The before/after slider is an invented example, so it is labelled as one up front.
+    find: /<span class="eyebrow">Before \/ after<\/span><h2>Drag the<br>/,
+    replace: "<span class=\"eyebrow\">An example \u00b7 made up</span><h2>Drag the<br>",
+  },
+  {
+    find: /<span>Bob's is made up\. Your before\/after could be next\.<\/span>/,
+    replace: "<span>Bob's is a made-up shop, here to show what a Logo Fix changes. The real work is above.</span>",
+  },
+  {
     // Ned Rossi's bio in the team section.
     find: /<p>Award-winning filmmaker who shoots every brand[\s\S]*?<\/p>/,
     replace: "<p>Award-winning filmmaker with a feature-film eye and zero patience for boring brands. His short film <i>The Visit</i> earned him Best Young Director in Milan. As a working social media manager, he knows what makes people stop, look and care.</p>",
@@ -172,56 +215,127 @@ const COPY_EDITS = [
   },
 ];
 
-// More pieces of work, shown as a strip under the three case studies. The images live in
-// public/teardown/work/. To add one: drop the image there and add a line here.
+// More pieces of work, shown as rows under the three case studies. Each row drifts sideways as
+// the page scrolls, and any piece opens full size when clicked. The images live in
+// public/teardown/work/. To add one: drop the image there and add a line to its row.
 const MORE_WORK = [
-  { src: "program-circle.webp", w: 1000, h: 997, name: "The Program NYC", what: "Logo", alt: "The Program New York City circular logo" },
-  { src: "program-wordmark.webp", w: 1200, h: 519, name: "The Program NYC", what: "Wordmark", alt: "The Program horizontal logo on black" },
-  { src: "saint-lockup.webp", w: 1000, h: 817, name: "SAINT", what: "Logo", alt: "SAINT wordmark with griffin mark" },
-  { src: "searchpath-home-staffing.webp", w: 1200, h: 675, name: "SearchPath", what: "Social graphics", alt: "SearchPath graphic: how to start a home staffing and recruiting business" },
-  { src: "program-icon.webp", w: 1000, h: 997, name: "The Program NYC", what: "Icon", alt: "The Program icon on black" },
-  { src: "zenith-podcast.webp", w: 1184, h: 672, name: "Zenith Search Partners", what: "Podcast cover", alt: "Zenith Search Partners Podcast cover art" },
-  { src: "saint-griffin.webp", w: 1000, h: 714, name: "SAINT", what: "Mark", alt: "SAINT griffin mark" },
-  { src: "searchpath-work-from-home.webp", w: 1200, h: 675, name: "SearchPath", what: "Social graphics", alt: "SearchPath graphic: do you want to work from home?" },
+  {
+    client: "First American", what: "Social content",
+    items: [
+      { src: "fa-red-flags.webp", w: 900, h: 1125, alt: "First American: 12 red flags to watch for this December, carousel cover" },
+      { src: "fa-value-of-title.webp", w: 900, h: 1125, alt: "First American: the value of title, a one trillion dollar exposure graphic" },
+      { src: "fa-cloned-voice.webp", w: 900, h: 1125, alt: "First American: red flag 11, that voice may not be who you think" },
+      { src: "fa-claims-story.webp", w: 900, h: 1125, alt: "First American claims story: 27 acres, the seller never owned them" },
+      { src: "fa-veterans-day.webp", w: 900, h: 1125, alt: "First American Veterans Day post" },
+    ],
+  },
+  {
+    client: "ISO Unlimited × OPWP", what: "Holiday toy drive brand",
+    items: [
+      { src: "opwp-badge.webp", w: 1000, h: 1000, alt: "OPWP Community Foundation holiday badge" },
+      { src: "opwp-nice-list.webp", w: 1200, h: 800, alt: "OPWP Nice List toy drive shirt design" },
+      { src: "opwp-emblem.webp", w: 900, h: 1138, alt: "OPWP Santa hat emblem" },
+      { src: "opwp-holiday-party.webp", w: 1200, h: 800, alt: "OPWP holiday party and toy drive shirt design" },
+      { src: "opwp-black-friday.webp", w: 900, h: 1125, alt: "OPWP Black Friday toy drive post" },
+    ],
+  },
+  {
+    client: "Logos and more", what: "The Program NYC · SAINT · SearchPath · Zenith · Spectrum Enterprise",
+    items: [
+      { src: "program-circle.webp", w: 1000, h: 997, alt: "The Program New York City circular logo" },
+      { src: "saint-lockup.webp", w: 1000, h: 817, alt: "SAINT wordmark with griffin mark" },
+      { src: "searchpath-home-staffing.webp", w: 1200, h: 675, alt: "SearchPath graphic: how to start a home staffing and recruiting business" },
+      { src: "program-wordmark.webp", w: 1200, h: 519, alt: "The Program horizontal logo on black" },
+      { src: "zenith-podcast.webp", w: 1184, h: 672, alt: "Zenith Search Partners Podcast cover art" },
+      { src: "spectrum-thanksgiving.webp", w: 1200, h: 670, alt: "Spectrum Enterprise Happy Thanksgiving title card" },
+      { src: "saint-griffin.webp", w: 1000, h: 714, alt: "SAINT griffin mark" },
+      { src: "searchpath-work-from-home.webp", w: 1200, h: 675, alt: "SearchPath graphic: do you want to work from home?" },
+      { src: "program-icon.webp", w: 1000, h: 997, alt: "The Program icon on black" },
+    ],
+  },
 ];
 
 const MORE_WORK_HTML = `
 <div class="ihw" id="more-work">
-  <div class="wrap ihw-head"><div><span class="eyebrow">More work</span><h3>Logos, social and cover art.</h3></div></div>
-  <div class="ihw-view" tabindex="0" aria-label="More work samples, scroll sideways"><ul class="ihw-track">
-${MORE_WORK.map((m) => `    <li><figure><img src="/teardown/work/${m.src}" width="${m.w}" height="${m.h}" alt="${m.alt}" loading="lazy"><figcaption><b>${m.name}</b><span>${m.what}</span></figcaption></figure></li>`).join("\n")}
-  </ul></div>
-</div>`;
+  <div class="wrap ihw-head"><div><span class="eyebrow">More work</span><h3>Recent pieces. Tap any one to see it full size.</h3></div></div>
+${MORE_WORK.map((row) => `  <div class="ihw-row">
+    <p class="wrap ihw-label"><b>${row.client}</b><span>${row.what}</span></p>
+    <div class="ihw-view" tabindex="0" aria-label="${row.client}: work samples, scroll sideways"><ul class="ihw-track">
+${row.items.map((m) => `      <li><button type="button" class="ihw-tile" data-full="/teardown/work/${m.src}" data-cap="${row.client}"><img src="/teardown/work/${m.src}" width="${m.w}" height="${m.h}" alt="${m.alt}" loading="lazy"></button></li>`).join("\n")}
+    </ul></div>
+  </div>`).join("\n")}
+</div>
+<dialog class="ihw-box" aria-label="Work sample"><button type="button" class="ihw-x" aria-label="Close">×</button><button type="button" class="ihw-prev" aria-label="Previous">←</button><figure><img alt=""><figcaption></figcaption></figure><button type="button" class="ihw-next" aria-label="Next">→</button></dialog>`;
+
+// A band of the things we fix, sliding sideways as the page scrolls.
+const TICKER_WORDS = ["Logos", "Brand kits", "Ads", "Content", "Websites"];
+const TICKER_HTML = `<div class="iht" aria-hidden="true"><div class="iht-track">${Array.from({ length: 6 }, () => TICKER_WORDS.map((w) => `<span>${w}</span><i>✕</i>`).join("")).join("")}</div></div>`;
 
 const TEAM_LINK = `<div class="ihmb-team"><a href="/teardown/admin" rel="nofollow">Team</a></div>`;
 
-// Small touches of movement. Everything here is optional: if it fails or the visitor has asked for
-// reduced motion, the page is simply still.
+// Movement. Everything here is optional: if it fails, or the visitor has asked their device for
+// reduced motion, the page is simply still and every piece of work is still reachable.
 const MOTION_SCRIPT = `<script>
 (function(){
   try{
     var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // Hero: scrolling down flips the thumb up and turns "hate" into "love".
+    var wide = window.matchMedia ? matchMedia("(min-width: 900px)") : { matches: false };
     var h1 = document.querySelector("section.hero h1");
-    // More work: the strip drifts sideways with the scroll (wide screens only; phones swipe it).
-    var box = document.querySelector(".ihw"), view = box && box.querySelector(".ihw-view"), track = box && box.querySelector(".ihw-track");
-    var wide = window.matchMedia && matchMedia("(min-width: 900px)");
+    var work = document.getElementById("work");
+    var rows = Array.prototype.slice.call(document.querySelectorAll(".ihw-row"));
+    var ticker = document.querySelector(".iht-track");
     var ticking = false;
+
+    // The case-study cards only pin and stack when every card fits on screen, so nothing is cut off.
+    function fitStack(){
+      if (!work) return;
+      var tallest = 0;
+      work.querySelectorAll(".case").forEach(function(c){ tallest = Math.max(tallest, c.offsetHeight); });
+      work.classList.toggle("ihw-stack", !calm && wide.matches && tallest > 0 && tallest + 98 + 32 + 40 <= window.innerHeight);
+    }
     function frame(){
       ticking = false;
+      var vh = window.innerHeight;
       if (h1 && !calm) h1.classList.toggle("ihmb-loved", window.scrollY > 60);
-      if (!track || calm) return;
-      var on = wide.matches, extra = track.scrollWidth - view.clientWidth;
-      box.classList.toggle("moving", on && extra > 0);
-      if (!on || extra <= 0) { track.style.transform = ""; return; }
-      var r = view.getBoundingClientRect(), vh = window.innerHeight;
-      var p = (vh - r.top) / (vh + r.height); p = p < 0 ? 0 : p > 1 ? 1 : p;
-      track.style.transform = "translate3d(" + (-extra * p).toFixed(1) + "px,0,0)";
+      if (ticker && !calm) ticker.style.transform = "translate3d(" + (-(window.scrollY * 0.35) % (ticker.scrollWidth / 6)).toFixed(1) + "px,0,0)";
+      // Each row travels its whole length while it is on screen, so the first and last pieces both get seen.
+      rows.forEach(function(row, i){
+        var view = row.querySelector(".ihw-view"), track = row.querySelector(".ihw-track");
+        var extra = track.scrollWidth - view.clientWidth + 2 * parseFloat(getComputedStyle(view).paddingLeft || 0);
+        var on = !calm && wide.matches && extra > 0;
+        row.classList.toggle("moving", on);
+        if (!on) { track.style.transform = ""; return; }
+        var r = view.getBoundingClientRect();
+        var start = vh * 0.92, end = Math.max(110, (vh - r.height) / 2 - 40);
+        var p = (start - r.top) / (start - end); p = p < 0 ? 0 : p > 1 ? 1 : p;
+        if (i % 2) p = 1 - p;
+        track.style.transform = "translate3d(" + (-extra * p).toFixed(1) + "px,0,0)";
+      });
     }
     function onScroll(){ if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    frame();
+    window.addEventListener("resize", function(){ fitStack(); onScroll(); });
+    window.addEventListener("load", function(){ fitStack(); frame(); });
+    fitStack(); frame();
+
+    // Click a piece to see it full size; arrows step through every piece.
+    var box = document.querySelector(".ihw-box"), tiles = Array.prototype.slice.call(document.querySelectorAll(".ihw-tile")), at = 0;
+    if (box && box.showModal && tiles.length) {
+      var big = box.querySelector("img"), cap = box.querySelector("figcaption");
+      var show = function(n){
+        at = (n + tiles.length) % tiles.length;
+        var t = tiles[at], small = t.querySelector("img");
+        big.src = t.getAttribute("data-full"); big.alt = small.alt;
+        cap.textContent = t.getAttribute("data-cap");
+      };
+      tiles.forEach(function(t, n){ t.addEventListener("click", function(){ show(n); if (!box.open) box.showModal(); }); });
+      box.querySelector(".ihw-x").addEventListener("click", function(){ box.close(); });
+      box.querySelector(".ihw-prev").addEventListener("click", function(){ show(at - 1); });
+      box.querySelector(".ihw-next").addEventListener("click", function(){ show(at + 1); });
+      box.addEventListener("click", function(e){ if (e.target === box) box.close(); });
+      box.addEventListener("keydown", function(e){ if (e.key === "ArrowLeft") show(at - 1); if (e.key === "ArrowRight") show(at + 1); });
+    }
+
     // Stats count up the first time they come into view.
     if (!calm && "IntersectionObserver" in window) {
       var io = new IntersectionObserver(function(entries){
@@ -387,6 +501,7 @@ export async function serveHome(request, env, { preview = false } = {}) {
     .on("#services", { element(el) { el.after(breakdownSection({ checkout }), { html: true }); } })
     // More real work under the case studies, a quiet team link in the footer, and the motion script.
     .on("section#work", { element(el) { el.append(MORE_WORK_HTML, { html: true }); } })
+    .on("section#how", { element(el) { el.before(TICKER_HTML, { html: true }); } })
     .on("footer", { element(el) { el.append(TEAM_LINK, { html: true }); } })
     .on("body", { element(el) { el.append(widgets.body + MOTION_SCRIPT, { html: true }); } })
     .transform(res);

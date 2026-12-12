@@ -11,66 +11,83 @@
 <style>
   /* Colors and fonts taken from ihatemybrand.com's own stylesheet. */
   :root {
-    --bg: #0b1a33;
-    --ink: #f4f6f8;
-    --muted: #a9d4f5;
-    --line: #2a3b5c;
-    --accent: #dff04a;
-    --accent-ink: #0b1a33;
+    --bg: #0b1a33; --card: #132849; --ink: #f4f6f8; --muted: #a9d4f5; --line: #2a3b5c;
+    --accent: #dff04a; --accent-ink: #0b1a33;
     --font-display: Archivo, "Arial Black", "Helvetica Neue", Impact, sans-serif;
     --font-body: Archivo, Arial, sans-serif;
     --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --pad: clamp(16px, 4vw, 48px);
   }
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font: 17px/1.5 var(--font-body);
-    min-height: 100vh; display: flex; flex-direction: column;
-  }
-  main { flex: 1; width: 100%; max-width: 680px; margin: 0 auto; padding: 28px 16px 48px; }
-  .brand { font: 900 18px/1 var(--font-display); font-stretch: 75%; letter-spacing: .01em; text-transform: uppercase; color: var(--ink); text-decoration: none; }
-  .brand span { color: var(--accent); }
-  h1 {
-    font: 900 clamp(44px, 13vw, 84px)/.9 var(--font-display); font-stretch: 75%;
-    letter-spacing: -.02em; text-transform: uppercase; margin: 14px 0 0;
-  }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 var(--font-body); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; max-width: 1180px; margin: 0 auto; padding: 18px var(--pad); }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font: 900 18px/1 var(--font-display); font-stretch: 75%; letter-spacing: .01em; text-transform: uppercase; color: var(--ink); text-decoration: none; }
+  .brand svg { width: 34px; height: 34px; flex: none; }
+  .brand b { color: var(--accent); }
+  .top nav { display: flex; gap: 6px; }
+  .top nav a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; padding: 9px 14px; border-radius: 999px; }
+  .top nav a { white-space: nowrap; }
+  .top nav a:hover { background: var(--card); }
+  @media (max-width: 480px) { .brand { font-size: 15px; } .brand span { white-space: nowrap; } .top nav a { padding: 8px 9px; font-size: 14px; } }
+  main { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 8px var(--pad) 56px; }
+  .hero { display: grid; gap: 34px; align-items: center; padding-top: clamp(8px, 3vw, 36px); }
+  @media (min-width: 980px) { .hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 56px; } body.has-note .hero, body.busy .hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); } }
+  .pill { display: inline-block; font: 500 13px/1 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--accent-ink); background: var(--accent); border-radius: 999px; padding: 9px 14px; margin: 0; transform: rotate(-2deg); }
+  h1 { font: 900 clamp(42px, 6.6vw, 84px)/.92 var(--font-display); font-stretch: 75%; letter-spacing: -.02em; text-transform: uppercase; margin: 18px 0 0; }
   h1 em { font-style: normal; color: var(--accent); }
-  .eyebrow { font: 500 12px/1.4 var(--font-mono); letter-spacing: .22em; text-transform: uppercase; color: var(--muted); margin: 48px 0 0; }
-  .tagline { font: italic 400 clamp(26px, 7.5vw, 40px)/1.1 var(--font-serif); color: var(--accent); margin: 16px 0 0; padding-top: 14px; position: relative; }
-  .tagline::before { content: ""; position: absolute; top: 0; left: 0; width: min(60%, 300px); height: 8px; background: var(--accent); }
-  .lede { color: var(--ink); font-size: 18px; margin: 26px 0 26px; max-width: 30em; }
+  .tagline { font: italic 400 clamp(26px, 3.4vw, 38px)/1.1 var(--font-serif); color: var(--accent); margin: 14px 0 0; }
+  .lede { color: var(--ink); font-size: clamp(17px, 1.5vw, 20px); margin: 16px 0 24px; max-width: 30em; }
   form { display: flex; flex-direction: column; gap: 10px; }
-  label.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  input.field {
-    width: 100%; padding: 16px; font: inherit; font-size: 18px; color: var(--ink);
-    background: transparent; border: 2px solid var(--muted); border-radius: 999px; padding-left: 22px; outline: none;
-  }
-  input.field::placeholder { color: var(--muted); }
-  input.field:focus { border-color: var(--accent); outline: 3px solid var(--muted); outline-offset: 2px; }
-  button, .button {
-    display: inline-block; width: 100%; padding: 17px 20px; cursor: pointer; text-align: center;
-    font: 600 17px/1 var(--font-body); text-decoration: none;
-    color: var(--accent-ink); background: var(--accent); border: 2px solid var(--accent); border-radius: 999px;
-  }
-  button:disabled { opacity: .55; cursor: wait; }
+  label.sr, .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  input.field { width: 100%; padding: 18px 22px; font: inherit; font-size: 19px; color: var(--accent-ink); background: var(--ink); border: 3px solid var(--ink); border-radius: 999px; outline: none; }
+  input.field::placeholder { color: #6b7a93; }
+  input.field:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(223, 240, 74, .3); }
+  button, .button { display: inline-block; width: 100%; padding: 19px 26px; cursor: pointer; text-align: center; font: 700 18px/1 var(--font-body); text-decoration: none; color: var(--accent-ink); background: var(--accent); border: 3px solid var(--accent); border-radius: 999px; transition: transform .15s; }
+  button:hover, .button:hover { transform: translateY(-2px) rotate(-1deg); }
+  button:disabled { opacity: .55; cursor: wait; transform: none; }
   button:focus-visible, .button:focus-visible, a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-  @media (min-width: 560px) {
-    form { flex-direction: row; }
-    form button { width: auto; white-space: nowrap; }
-  }
-  .status { min-height: 1.5em; margin: 16px 0 0; color: var(--muted); }
+  @media (min-width: 560px) { form { flex-direction: row; } form button { width: auto; white-space: nowrap; } }
+  .status { min-height: 1.5em; margin: 14px 0 0; color: var(--muted); }
   .status.error { color: var(--ink); border-left: 6px solid var(--accent); padding: 4px 0 4px 12px; }
+  body.busy #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   [hidden] { display: none !important; }
+  .assure { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0; padding: 0; color: var(--muted); font-size: 15px; }
+  .assure li::before { content: "\2713\00a0"; color: var(--accent); }
 
-  .note { margin-top: 40px; border-top: 2px solid var(--ink); padding-top: 22px; }
+  /* The right-hand side of the top: a sample note, swapped for a progress card while we work. */
+  .side { min-width: 0; }
+  .sample { background: var(--ink); color: var(--accent-ink); border-radius: 22px; padding: 24px 22px; position: relative; box-shadow: 10px 10px 0 var(--accent); }
+  @media (min-width: 980px) { .sample { transform: rotate(1.6deg); } }
+  .sample .tag { display: inline-block; border-radius: 999px; font: 500 11px/1 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--ink); background: var(--accent-ink); padding: 7px 10px; margin: 0 0 14px; }
+  .sample .domain { color: #4a5a78; }
+  .sample .problem { font-size: clamp(22px, 2.4vw, 30px); margin-bottom: 16px; }
+  .sample h3 { font: 500 12px/1 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; color: #4a5a78; margin: 0 0 6px; }
+  .sample p.body { margin: 0 0 14px; font-size: 16px; }
+  .sample .madeup { color: #4a5a78; font: italic 400 17px/1.3 var(--font-serif); margin: 12px 0 0; }
+  .work { background: var(--card); border: 2px solid var(--line); border-radius: 22px; padding: 24px 22px; }
+  .work .kicker { margin-bottom: 8px; }
+  .work .site { font: 900 clamp(22px, 2.6vw, 32px)/1.05 var(--font-display); font-stretch: 75%; margin: 0 0 16px; word-break: break-all; }
+  .bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; margin-bottom: 18px; }
+  .bar i { display: block; height: 100%; width: 6%; background: var(--accent); border-radius: 999px; transition: width 3.6s ease-out; }
+  .ticks { list-style: none; margin: 0; padding: 0; }
+  .ticks li { display: grid; grid-template-columns: 30px 1fr; align-items: center; padding: 9px 0; color: #6f86a8; font-size: 17px; }
+  .ticks li::before { content: ""; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); }
+  .ticks li.now { color: var(--ink); font-weight: 600; }
+  .ticks li.now::before { border-color: var(--accent); border-top-color: transparent; animation: spin .8s linear infinite; }
+  .ticks li.done { color: var(--muted); }
+  .ticks li.done::before { content: "\2713"; border-color: var(--accent); background: var(--accent); color: var(--accent-ink); font: 700 12px/18px var(--font-body); text-align: center; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .note { margin: 44px auto 0; max-width: 820px; background: var(--card); border: 2px solid var(--line); border-radius: 26px; padding: clamp(20px, 4vw, 40px); }
   .kicker { font: 500 12px/1 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; }
   .domain { color: var(--muted); font-size: 14px; margin: 0 0 6px; word-break: break-all; }
-  .problem { font: 900 clamp(28px, 8vw, 44px)/1 var(--font-display); font-stretch: 75%; letter-spacing: -.01em; margin: 0 0 26px; }
-  .note h3 { font: 500 12px/1 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  .problem { font: 900 clamp(28px, 4.6vw, 48px)/1 var(--font-display); font-stretch: 75%; letter-spacing: -.01em; margin: 0 0 26px; }
+  .note h3 { font: 500 12px/1 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
   .note p.body { margin: 0 0 24px; white-space: pre-wrap; }
-  .fix { border: 2px solid var(--line); border-radius: 18px; padding: 18px; margin-bottom: 28px; }
+  .fix { background: var(--bg); border: 2px solid var(--accent); border-radius: 18px; padding: 20px; margin-bottom: 28px; }
+  .fix h3 { color: var(--accent); }
   .fix p.body { margin: 0; }
   .follow { display: block; margin: 0 0 28px; }
   .follow label { display: block; margin-bottom: 10px; font-weight: 600; }
@@ -79,10 +96,10 @@
   @media (min-width: 560px) { .follow .row { flex-direction: row; } .follow .row button { width: auto; white-space: nowrap; } }
   .problem:focus { outline: none; }
   .block { margin-bottom: 30px; }
-  .shot { margin: 0 0 30px; border: 2px solid var(--line); border-radius: 14px; overflow: hidden; background: #132849; }
+  .shot { margin: 0 0 30px; border: 2px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--bg); }
   .shot img { display: block; width: 100%; height: auto; }
   .shot figcaption { padding: 10px 14px; font: 500 12px/1 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
-  .quote { margin: 0 0 12px; padding: 14px 16px; background: #132849; border-radius: 12px; }
+  .quote { margin: 0 0 12px; padding: 14px 16px; background: var(--bg); border-radius: 12px; }
   .quote:last-child { margin-bottom: 0; }
   .quote q { display: block; quotes: "\201C" "\201D"; font: italic 400 22px/1.25 var(--font-serif); }
   .quote span { display: block; margin-top: 8px; font: 500 11px/1 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
@@ -101,54 +118,85 @@
   .rewrite s { color: var(--muted); }
   .rewrite b { color: var(--accent); font-size: 20px; line-height: 1.3; }
   .fixit { border-top: 2px solid var(--line); padding-top: 24px; }
-  .fixit p { margin: 0 0 14px; }
+  .fixit p { margin: 0 0 14px; font-weight: 600; font-size: 19px; }
+  .fixit .button { width: auto; }
   .again { display: inline-block; margin-top: 18px; color: var(--muted); font-size: 15px; }
-  .assure { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0; padding: 0; color: var(--muted); font-size: 14px; }
-  .assure li::before { content: "\2713\00a0"; color: var(--ink); }
-  .pitch { margin-top: 52px; }
-  .pitch > h2 { font: 900 clamp(28px, 8vw, 42px)/.95 var(--font-display); font-stretch: 75%; letter-spacing: -.01em; text-transform: uppercase; margin: 0 0 10px; }
-  .pitch > p { color: var(--muted); margin: 0 0 20px; max-width: 32em; }
-  .sample { border: 2px solid var(--line); border-radius: 18px; padding: 20px 18px; position: relative; }
-  .sample .tag { display: inline-block; border-radius: 999px; font: 500 11px/1 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--accent-ink); background: var(--accent); padding: 6px 8px; margin: 0 0 14px; }
-  .sample .problem { font-size: clamp(21px, 6vw, 28px); margin-bottom: 18px; }
-  .sample h3 { font: 500 12px/1 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
-  .sample p.body { margin: 0 0 16px; }
-  .sample p.body:last-of-type { margin-bottom: 0; }
-  .sample .madeup { color: var(--muted); font: italic 400 18px/1.3 var(--font-serif); margin: 16px 0 0; }
-  .checks { list-style: none; margin: 0; padding: 0; counter-reset: c; }
-  .checks li { counter-increment: c; display: grid; grid-template-columns: 2.2em 1fr; padding: 14px 0; border-top: 1px solid var(--line); }
-  .checks li::before { content: counter(c); font: 900 22px/1.15 var(--font-display); color: var(--accent); }
-  .checks b { display: block; }
-  .checks span { color: var(--muted); font-size: 15px; }
-  .proof { margin-top: 44px; padding-top: 20px; border-top: 2px solid var(--line); color: var(--muted); font-size: 15px; }
-  .proof b { color: var(--ink); font-weight: 600; }
-  .backtop { margin-top: 28px; }
-  footer { max-width: 680px; width: 100%; margin: 0 auto; padding: 20px 16px 28px; color: var(--muted); font-size: 13px; line-height: 1.45; border-top: 1px solid var(--line); }
-  footer p { margin: 0 0 6px; }
+
+  .pitch { margin-top: clamp(56px, 8vw, 104px); }
+  .pitch > h2 { font: 900 clamp(32px, 5vw, 60px)/.95 var(--font-display); font-stretch: 75%; letter-spacing: -.01em; text-transform: uppercase; margin: 0 0 10px; }
+  .pitch > p { color: var(--muted); font-size: 19px; margin: 0 0 26px; max-width: 34em; }
+  .checks { list-style: none; margin: 0; padding: 0; counter-reset: c; display: grid; gap: 16px; }
+  @media (min-width: 820px) { .checks { grid-template-columns: repeat(3, 1fr); } }
+  .checks li { counter-increment: c; background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 22px; transition: transform .25s; }
+  .checks li:hover { transform: translateY(-6px) rotate(-1deg); border-color: var(--accent); }
+  .checks li::before { content: "0" counter(c); display: block; font: 900 44px/1 var(--font-display); font-stretch: 75%; color: var(--accent); margin-bottom: 12px; }
+  .checks b { display: block; font-size: 21px; margin-bottom: 4px; }
+  .checks span { color: var(--muted); font-size: 16px; }
+  .closer { margin-top: clamp(48px, 7vw, 88px); background: var(--accent); color: var(--accent-ink); border-radius: 28px; padding: clamp(24px, 4vw, 48px); display: grid; gap: 20px; align-items: center; }
+  @media (min-width: 820px) { .closer { grid-template-columns: 1fr auto; } }
+  .closer p { margin: 0; font-size: 18px; max-width: 36em; }
+  .closer p b { font-weight: 800; }
+  .closer .button { background: var(--accent-ink); border-color: var(--accent-ink); color: var(--ink); width: auto; }
+  footer { max-width: 1180px; width: 100%; margin: 0 auto; padding: 20px var(--pad) 28px; color: var(--muted); font-size: 13px; line-height: 1.45; border-top: 1px solid var(--line); }
+  footer p { margin: 0 0 6px; max-width: 70em; }
   @media (prefers-reduced-motion: no-preference) {
-    .note { animation: rise .35s ease-out; }
-    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .note, .work { animation: rise .4s ease-out; }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    .js .rev { opacity: 0; transform: translateY(24px); transition: opacity .6s, transform .7s cubic-bezier(.2, .7, .2, 1); }
+    .js .rev.in { opacity: 1; transform: none; }
   }
+  @media (prefers-reduced-motion: reduce) { .ticks li.now::before { animation: none; } button:hover, .button:hover, .checks li:hover { transform: none; } }
 </style>
+
 </head>
 <body>
+<header class="top">
+  <a class="brand" href="/" aria-label="I Hate My Brand, home"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 8H92V80H58L50 93L42 80H8Z" fill="#dff04a"/><rect x="69" y="18" width="11" height="36" fill="#0b1a33"/><path d="M64 18H37C31 18 28.5 21.5 27.5 25.5L22.5 45C21 51 24.5 54.5 30 54.5H41L37 66C35.5 71 38.5 75 43 75H46.5L61 55H64Z" fill="#0b1a33"/></svg><span>I <b>Hate</b> My Brand</span></a>
+  <nav aria-label="Main site"><a href="/#work">Our work</a><a href="/#services">Prices</a></nav>
+</header>
 <main>
-  <a class="brand" href="/">I <span>Hate</span> My Brand</a>
+  <div class="hero">
+    <div>
+      <p class="pill">Free brand teardown</p>
+      <h1>Drop your website. We'll tell you <em>what's broken.</em></h1>
+      <p class="tagline">It's free. It might sting.</p>
+      <p class="lede">One honest note on the biggest problem with your brand, and exactly how to fix it. Takes about 20 seconds.</p>
 
-  <p class="eyebrow">Free brand teardown &middot; From I Hate My Brand</p>
-  <h1>Drop your website. We'll tell you <em>what's broken.</em></h1>
-  <p class="tagline">It's free. It might sting.</p>
-  <p class="lede">You know it's bad. So do your customers. Get one brutally honest note on the biggest problem with your brand, and exactly how to fix it.</p>
+      <form id="form" novalidate>
+        <label class="sr" for="url">Your website address</label>
+        <input id="url" class="field" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="yourbrand.com" required>
+        <button id="go" type="submit">Tear it down</button>
+      </form>
+      <ul class="assure" id="assure">
+        <li>Free</li><li>No email needed</li><li>No sales call</li>
+      </ul>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </div>
 
-  <form id="form" novalidate>
-    <label class="sr" for="url">Your website address</label>
-    <input id="url" class="field" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="yourbrand.com" required>
-    <button id="go" type="submit">Tear it down</button>
-  </form>
-  <ul class="assure" id="assure">
-    <li>Free</li><li>No email needed</li><li>No sales call</li><li>About 20 seconds</li>
-  </ul>
-  <p id="status" class="status" role="status" aria-live="polite"></p>
+    <div class="side">
+      <div class="sample" id="sample">
+        <p class="tag">Sample note</p>
+        <p class="domain">bobsautorepair.example</p>
+        <p class="problem">Your homepage says "Quality service since 1987." So does every other shop in town.</p>
+        <h3>Why it's costing you</h3>
+        <p class="body">A stranger can't tell what you fix, where you are, or why they'd pick you. Your phone number is at the bottom of the page. People with a dead car don't scroll.</p>
+        <h3>The fix</h3>
+        <p class="body">Lead with the job and the town: "Brakes, tires and engine work in Springfield. Most repairs done same day." Put the phone number top right.</p>
+        <p class="madeup">(Bob's is made up. Your note will be about your site.)</p>
+      </div>
+      <div class="work" id="work" hidden aria-hidden="true">
+        <p class="kicker">Tearing down</p>
+        <p class="site" id="worksite"></p>
+        <div class="bar"><i id="workbar"></i></div>
+        <ol class="ticks" id="ticks">
+          <li>Loading your homepage</li>
+          <li>Reading it like a stranger with 5 seconds</li>
+          <li>Looking for what you actually sell</li>
+          <li>Picking the one thing that hurts most</li>
+        </ol>
+      </div>
+    </div>
+  </div>
 
   <section id="note" class="note" hidden aria-labelledby="problem">
     <p class="kicker">Your free note</p>
@@ -197,34 +245,20 @@
   </section>
 
   <div id="pitch">
-    <section class="pitch" aria-labelledby="sample-h">
-      <h2 id="sample-h">Here's what you get.</h2>
-      <p>One note. The thing that's costing you the most, in plain words, with the fix written out.</p>
-      <div class="sample">
-        <p class="tag">Sample note</p>
-        <p class="domain">bobsautorepair.example</p>
-        <p class="problem">Your homepage says "Quality service since 1987." So does every other shop in town.</p>
-        <h3>Why it's costing you</h3>
-        <p class="body">A stranger can't tell what you fix, where you are, or why they'd pick you over the shop down the road. Your phone number is at the bottom of the page. People with a dead car don't scroll.</p>
-        <h3>The fix</h3>
-        <p class="body">Lead with the job and the town: "Brakes, tires and engine work in Springfield. Most repairs done same day." Then put the phone number top right, big enough to tap with a thumb.</p>
-        <p class="madeup">(Bob's Auto Repair is made up. Your note will be about your site.)</p>
-      </div>
-    </section>
-
-    <section class="pitch" aria-labelledby="checks-h">
+    <section class="pitch rev" aria-labelledby="checks-h">
       <h2 id="checks-h">We read it like a stranger.</h2>
       <p>People decide if you're legit in about two seconds. So that's how we look at your site.</p>
       <ol class="checks">
-        <li><div><b>The 5 second test</b><span>Can someone who has never heard of you tell what you do?</span></div></li>
-        <li><div><b>The words</b><span>Does your headline say something, or does it just sound like something?</span></div></li>
-        <li><div><b>The ask</b><span>Is it obvious what to buy, and what to click to buy it?</span></div></li>
+        <li><b>The 5 second test</b><span>Can someone who has never heard of you tell what you do?</span></li>
+        <li><b>The words</b><span>Does your headline say something, or does it just sound like something?</span></li>
+        <li><b>The ask</b><span>Is it obvious what to buy, and what to click to buy it?</span></li>
       </ol>
     </section>
 
-    <p class="proof">From the two people behind the brand work for <b>Saquon Barkley's Alpha Invitational</b>, the <b>Hurdles for Hope Gala</b> at the Philadelphia Museum of Art, and a <b>Mastercard CMO's newsletter</b> with 100K+ subscribers.</p>
-
-    <a class="button backtop" href="#url" id="backtop">Tear mine down</a>
+    <div class="closer rev">
+      <p>From the two people behind the brand work for <b>Saquon Barkley's Alpha Invitational</b>, the <b>Hurdles for Hope Gala</b> and a <b>Mastercard CMO's newsletter</b>. Now fixing small-business brands from <b>$249</b>.</p>
+      <a class="button backtop" href="#url" id="backtop">Tear mine down</a>
+    </div>
   </div>
 </main>
 
@@ -259,16 +293,32 @@
     status.className = "status" + (isError ? " error" : "");
   }
 
+  var sample = document.getElementById("sample");
+  var work = document.getElementById("work");
+  var ticks = Array.prototype.slice.call(document.querySelectorAll("#ticks li"));
+  var bar = document.getElementById("workbar");
+
+  function tick(i) {
+    ticks.forEach(function (li, n) { li.className = n < i ? "done" : n === i ? "now" : ""; });
+    bar.style.width = [22, 48, 72, 92][i] + "%";
+    setStatus(waiting[i], false);
+  }
+
   function setBusy(busy) {
     go.disabled = busy;
     go.textContent = busy ? "Tearing it down" : "Tear it down";
     clearInterval(timer);
+    document.body.classList.toggle("busy", busy);
+    work.hidden = !busy;
+    sample.hidden = busy || !note.hidden;
     if (busy) {
       var i = 0;
-      setStatus(waiting[0], false);
+      document.getElementById("worksite").textContent = input.value.trim().replace(/^https?:\/\//i, "").replace(/\/.*$/, "").slice(0, 60);
+      bar.style.width = "6%";
+      setTimeout(function () { tick(0); }, 30);
       timer = setInterval(function () {
         i = Math.min(i + 1, waiting.length - 1);
-        setStatus(waiting[i], false);
+        tick(i);
       }, 4000);
     }
   }
@@ -329,6 +379,7 @@
     emailStatus.className = "status";
     note.hidden = false;
     pitch.hidden = true;
+    sample.hidden = true;
     setStatus("", false);
     document.getElementById("problem").focus({ preventScroll: true });
     note.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -391,6 +442,12 @@
     }
   } catch (e) { /* no prefill, the box still works */ }
 
+  document.documentElement.classList.add("js");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { threshold: 0.15 });
+    document.querySelectorAll(".rev").forEach(function (el) { io.observe(el); });
+  } else { document.querySelectorAll(".rev").forEach(function (el) { el.classList.add("in"); }); }
+
   document.getElementById("backtop").addEventListener("click", function (event) {
     event.preventDefault();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -401,6 +458,7 @@
     event.preventDefault();
     note.hidden = true;
     pitch.hidden = false;
+    sample.hidden = false;
     input.value = "";
     window.scrollTo({ top: 0, behavior: "smooth" });
     input.focus();
