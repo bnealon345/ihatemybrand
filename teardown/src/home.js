@@ -188,6 +188,8 @@ const BAND = `
 const COPY_EDITS = [
   // FAQ, "Who actually makes my stuff?": the founders direct, check and approve every order.
   { find: /The two of us create every order/g, replace: "Every order is directed, checked and approved by the two of us" },
+  // That FAQ answer ends after "big brands."
+  { find: /\s*Your project never gets passed off to someone you(?:'|&#39;|&rsquo;|\u2019)ve never met\./g, replace: "" },
   // Client websites are handed over, not hosted by us.
   { find: /Hosted free[,.] no monthly fee/gi, replace: "Yours to keep. No monthly fee to us" },
   // Content Kit is 10 templates and 10 captions (it was 30). These catch the main site's own wording.
