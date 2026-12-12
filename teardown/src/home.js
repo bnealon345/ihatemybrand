@@ -37,6 +37,8 @@ header .lockup .mark .thumb *{fill:var(--navy)}
 /* ---- Work: the projects are cards that pin as you scroll, each sliding over the one before. ---- */
 @media (min-width:900px) and (min-height:720px) and (prefers-reduced-motion:no-preference){
   #work .case{position:sticky;top:calc(98px + var(--i,0)*16px);background:#132849;border:1px solid var(--line);border-radius:28px;padding:clamp(22px,2.6vw,40px);margin-top:30px;box-shadow:0 -22px 44px rgba(5,12,26,.6)}
+  /* No fade-in on the cards: a half-faded card shows the one underneath through it. */
+  .js #work .case[data-r]{opacity:1;transform:none;transition:none}
   #work .case:nth-child(3){--i:1}
   #work .case:nth-child(4){--i:2}
   #work .wrap{padding-bottom:40px}
