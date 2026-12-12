@@ -19,11 +19,11 @@ const CSS = `
 nav a.tdn{display:inline-flex;align-items:center;gap:8px;color:var(--paper);font-weight:700}
 nav a.tdn i{font-family:var(--mono);font-style:normal;font-weight:500;font-size:10px;letter-spacing:.14em;text-transform:uppercase;background:var(--lime);color:var(--navy);padding:3px 7px;border-radius:999px}
 
-/* Top-left logo: just the speech bubble in lime with a white thumb. No lime square behind it and no navy. */
+/* Top-left logo: just the speech bubble in lime with a navy thumb. No lime square behind it. */
 header .lockup .mark{background:transparent;padding:0}
 header .lockup .mark svg{width:100%;height:100%}
 header .lockup .mark svg>path{fill:var(--lime)}
-header .lockup .mark .thumb *{fill:#fff}
+header .lockup .mark .thumb *{fill:var(--navy)}
 
 /* "How it works": bigger numbers, headings and text. */
 #how .step .n{font-size:clamp(34px,3.4vw,52px);font-weight:900;line-height:1;color:var(--lime);font-family:inherit;letter-spacing:0}
@@ -124,6 +124,11 @@ const COPY_EDITS = [
     // clearer: you grew, the brand didn't. The four quote cards under it are left as they are.
     find: /<span class="eyebrow">The problem<\/span><h2>You know it's bad\.<br><span class="lime">So do your customers\.<\/span><\/h2>/,
     replace: '<span class="eyebrow">Sound familiar?</span><h2>You\'ve grown.<br><span class="lime">Your brand hasn\'t.</span></h2>',
+  },
+  {
+    // The two buttons in the hero. "Pick what you hate" was confusing; people want to see the work first.
+    find: /<a class="btn" href="#services">Pick what you hate <span class="ar">[^<]*<\/span><\/a>\s*<a class="btn line" href="#work">See our work<\/a>/,
+    replace: '<a class="btn" href="#work">See our work <span class="ar">\u2192</span></a> <a class="btn line" href="#services">See prices</a>',
   },
   {
     find: /<p>People decide if you're legit in about two seconds\.[^<]*<\/p>/,
