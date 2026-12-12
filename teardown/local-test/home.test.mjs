@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { applyPriceEdits } from "../src/home.js";
+import { applyPriceEdits, moveSectionBefore } from "../src/home.js";
 const html = readFileSync(new URL("./home-fixture.html", import.meta.url), "utf8");
 const out = applyPriceEdits(html);
 const has = (s) => assert.ok(out.includes(s), "missing: " + s);
@@ -15,4 +15,8 @@ has('href="/teardown/order?package=everything" data-ihmb-order="everything"');
 has('mailto:hello@ihatemybrand.com?subject=Fix%20my%20brand');
 assert.equal((out.match(/data-ihmb-order=/g) || []).length, 6);
 assert.equal(applyPriceEdits(out), out, "running twice changes nothing");
+const page = '<section id="a">A</section><section class="sec" id="work">W</section><section class="sec" id="how">H</section><section id="z">Z</section>';
+assert.equal(moveSectionBefore(page, "how", "work"), '<section id="a">A</section><section class="sec" id="how">H</section>\n<section class="sec" id="work">W</section><section id="z">Z</section>');
+assert.equal(moveSectionBefore(page, "nope", "work"), page);
+assert.equal(moveSectionBefore(page, "how", "nope"), page);
 console.log("home price edits: ok");

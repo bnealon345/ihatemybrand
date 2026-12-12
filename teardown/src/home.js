@@ -25,6 +25,15 @@ header .lockup .mark svg{width:100%;height:100%}
 header .lockup .mark svg>path{fill:var(--lime)}
 header .lockup .mark .thumb *{fill:#fff}
 
+/* "How it works": bigger numbers, headings and text. */
+#how .step .n{font-size:clamp(34px,3.4vw,52px);font-weight:900;line-height:1;color:var(--lime);font-family:inherit;letter-spacing:0}
+#how .step h3{font-size:clamp(30px,3vw,44px);margin-top:14px}
+#how .step p{font-size:clamp(18px,1.5vw,21px);line-height:1.5}
+/* "Who's behind this": the bios and their labels were small. */
+#team .sec-head p{font-size:clamp(19px,1.6vw,23px)}
+#team .person .body p{font-size:clamp(18px,1.45vw,21px);line-height:1.55}
+#team .role,#team .laurels span{font-size:14px}
+
 /* Less air between the top bar and the headline. The main site's spacing allowed for the small line above the headline, which is removed below. */
 section.hero{padding-top:clamp(20px,3.2vw,48px)}
 /* The headline is capped a little lower than the main site's 200px so both lines fit beside the thumb. */
@@ -121,6 +130,25 @@ const COPY_EDITS = [
     replace: "<p>Most businesses start with whatever was quick: a logo from a friend, a website from years ago. It did the job then. Now it's the first thing a new customer sees, and it makes you look smaller than you are.</p>",
   },
 ];
+
+/**
+ * Moves one top-level section of the homepage so it sits just before another, by their ids.
+ * The main site's sections are not nested, so a section runs from its opening tag to the next
+ * closing tag. If either section isn't found the page is returned unchanged.
+ */
+export function moveSectionBefore(html, id, beforeId) {
+  const open = (name) => html.search(new RegExp(`<section\\b[^>]*\\bid="${name}"[^>]*>`));
+  const from = open(id);
+  if (from < 0) return html;
+  const close = html.indexOf("</section>", from);
+  if (close < 0) return html;
+  const section = html.slice(from, close + "</section>".length);
+  if (section.indexOf("<section", 1) >= 0) return html; // nested after all: leave it alone
+  const without = html.slice(0, from) + html.slice(close + "</section>".length);
+  const target = without.search(new RegExp(`<section\\b[^>]*\\bid="${beforeId}"[^>]*>`));
+  if (target < 0) return html;
+  return without.slice(0, target) + section + "\n" + without.slice(target);
+}
 
 export function applyCopyEdits(html) {
   let out = html;
@@ -221,7 +249,8 @@ export async function serveHome(request, env, { preview = false } = {}) {
 
   // The page is small (tens of kilobytes), so it is read whole for the copy edits.
   const original = await res.text();
-  const edited = applyPriceEdits(applyCopyEdits(original));
+  // "How it works" (four steps, zero meetings) is the selling point, so it comes before the work samples.
+  const edited = moveSectionBefore(applyPriceEdits(applyCopyEdits(original)), "how", "work");
   const headers = new Headers(res.headers);
   headers.delete("content-length");
   headers.delete("content-encoding");
