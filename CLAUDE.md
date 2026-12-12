@@ -22,7 +22,8 @@ This file is read automatically by Claude Code in every session, on every machin
 - `teardown/` is the `ihmb-teardown` Cloudflare Worker. It answers all of ihatemybrand.com: it layers changes onto the homepage (which comes from the separate static `ihatemybrand` Worker), serves the Brand Teardown, the link pages, the order form, checkout, the guide chatbot and the back office, and passes every other address to the main site.
 - Prices and package details live in one file: `teardown/src/packages.js`.
 - `teardown/ORDER-FLOW.md` explains the order flow, Stripe setup, passwords and how to deploy.
-- Deploy: `npx wrangler deploy` from `teardown/` (or double-click `teardown/deploy.command` on a Mac).
+- Deploy: push to `main`. Cloudflare Workers Builds is connected to this repo (root directory `/teardown`, deploy command `npx wrangler deploy`) and publishes every push within a minute or two. Nobody needs to run a deploy by hand; `teardown/deploy.command` is only a fallback.
+- After a push, check the live site: the homepage, a homepage link with something on the end (`/?x=1`), `/teardown/`, `/links`, and an address that should 404.
 
 ## Open items
 - Define what ihatemybrand does, for whom, and how it makes money.

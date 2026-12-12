@@ -11,20 +11,14 @@ I Hate Everything $1,499. All in `src/packages.js`.
 
 ## 1. Deploy the code
 
-This folder is the complete `ihmb-teardown` project: the code that was live on Dec 9, 2026 (GitHub `main`
-plus the first link-pages patch) with the order flow added. Nothing needs copying in.
+Push to `main` on GitHub. Cloudflare Workers Builds is connected to the repository (root directory
+`/teardown`) and publishes each push on its own. `deploy.command` in this folder does the same thing by
+hand and is only a fallback.
 
-1. Double-click `deploy.command` in this folder, or in Terminal: `cd` here, then `npm install && npx wrangler deploy`.
-   The first time, wrangler opens a browser to sign in to Cloudflare. Approve it and the deploy carries on.
-2. Check the homepage straight away:
-   - each pricing card shows the new price and its button opens the order pop-up
-   - the Website card says "5 pages: $1,199"
-   - the "Break it down" section sits right after pricing
-   - the "Not sure what you need?" button is bottom right
-3. Sign in to `/teardown/admin` and check the Orders, Conversations and Settings tabs.
+After a deploy, check: the homepage, a homepage link with something on the end (`/?x=1`), the order pop-up,
+`/teardown/admin`, `/links`, and an address that should not exist.
 
-Not included: the second link-pages patch ("photo cards, build it from my site"), because it was not live.
-GitHub `main` is behind this folder (it has neither the link pages nor the order flow).
+The second link-pages patch ("photo cards, build it from my site") is not in this project; it was never live.
 
 Until step 2 below is done, checkout is off: the form ends with "we'll email your invoice" and
 everything else works.
