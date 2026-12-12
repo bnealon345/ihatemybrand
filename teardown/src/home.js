@@ -30,6 +30,9 @@ header .lockup .mark .thumb *{fill:var(--navy)}
 #how .step h3{font-size:clamp(30px,3vw,44px);margin-top:14px}
 #how .step p{font-size:clamp(18px,1.5vw,21px);line-height:1.5}
 /* "Who's behind this": the bios and their labels were small. */
+/* Each line of the heading stays on one line: "The social guy." / "The film guy." */
+#team .sec-head h2{white-space:nowrap}
+@media (min-width:1000px){#team .sec-head{grid-template-columns:max-content minmax(0,1fr)}}
 #team .sec-head p{font-size:clamp(19px,1.6vw,23px)}
 #team .person .body p{font-size:clamp(18px,1.45vw,21px);line-height:1.55}
 #team .role,#team .laurels span{font-size:14px}
