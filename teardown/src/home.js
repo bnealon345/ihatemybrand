@@ -521,7 +521,7 @@ export async function serveHome(request, env, { preview = false } = {}) {
     // The closing section: the order form is on this page, so it sends people to the packages
     // instead of promising to email a link.
     .on("section#order h2", { element(el) { el.setInnerContent(`Done hating?<br><span class="ihmb-hl">Start fixing.</span>`, { html: true }); } })
-    .on("section#order p", { element(el) { if (closing.p++ === 0) el.setInnerContent("Pick a fix and answer a few questions right here. No calls, no meetings. We get to work."); else el.remove(); } })
+    .on("section#order p", { element(el) { if (closing.p++ === 0) el.setInnerContent("Pick a fix and answer a few questions right here. No meetings needed. We get to work.", { html: true }); else el.remove(); } })
     .on("section#order a", { element(el) { if (closing.a++ === 0) { el.setAttribute("href", "#services"); el.setInnerContent(`Pick your fix <span aria-hidden="true">\u2192</span>`, { html: true }); } else el.remove(); } })
     .on("footer", { element(el) { el.append(TEAM_LINK, { html: true }); } })
     .on("body", { element(el) { el.append(widgets.body + MOTION_SCRIPT, { html: true }); } })
