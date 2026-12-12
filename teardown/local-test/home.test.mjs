@@ -1,0 +1,18 @@
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+import { applyPriceEdits } from "../src/home.js";
+const html = readFileSync(new URL("./home-fixture.html", import.meta.url), "utf8");
+const out = applyPriceEdits(html);
+const has = (s) => assert.ok(out.includes(s), "missing: " + s);
+const not = (s) => assert.ok(!out.includes(s), "still there: " + s);
+has('<sup>$</sup>249'); has('<div class="price">$349</div>'); has('<div class="price">$749</div>');
+has('(5 pages: $1,199)'); not('$1,999'); has('<div class="price">$1,499</div>'); has('Save $297');
+has('$150K+'); has('$2M+'); has('Extra rounds are $99');
+has('Brand Kit · $349 · 5 days'); has('Logo Fix · $249 · 3 days');
+not('$599'); not('$999<'); not('subject=Order');
+has('href="/teardown/order?package=brand-kit" data-ihmb-order="brand-kit"');
+has('href="/teardown/order?package=everything" data-ihmb-order="everything"');
+has('mailto:hello@ihatemybrand.com?subject=Fix%20my%20brand');
+assert.equal((out.match(/data-ihmb-order=/g) || []).length, 6);
+assert.equal(applyPriceEdits(out), out, "running twice changes nothing");
+console.log("home price edits: ok");

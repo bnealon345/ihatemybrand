@@ -6,6 +6,7 @@
 //   GET  /teardown/shot/<id>   the screenshot taken for a teardown
 //   GET  /teardown/admin       private leads table (and /teardown/admin/leads.csv)
 //   /links, /links/<name>      free link-in-bio pages (see links.js)
+//   /teardown/order, /teardown/api/order, /order-file, /guide   ordering and the guide chatbot (see order.js)
 //   GET  /                     the main site's homepage with the teardown band added (see home.js)
 //   everything else            static files from ./public
 
@@ -19,6 +20,7 @@ import { handleAdmin } from "./admin.js";
 import { serveHome } from "./home.js";
 import { takeScreenshot, saveScreenshot, serveScreenshot } from "./shot.js";
 import { handleLinks } from "./links.js";
+import { handleOrderRoutes } from "./order.js";
 
 const CACHE_TTL_SECONDS = 24 * 60 * 60;
 const EMAIL_SAVES_PER_IP_PER_DAY = 20;
@@ -246,6 +248,10 @@ export default {
       }
     }
 
+    // Ordering: the intake form, file uploads, the guide chatbot and the order page.
+    const ordering = await handleOrderRoutes(request, env, ctx, pathname);
+    if (ordering) return ordering;
+
     if (pathname === "/links" || pathname.startsWith("/links/")) return handleLinks(request, env, ctx, pathname);
 
     if (pathname.startsWith("/teardown/shot/") && request.method === "GET") {
@@ -264,6 +270,13 @@ export default {
     // The main site's homepage, with the teardown entry points added on the way through.
     if (pathname === "/") return serveHome(request, env);
     if (pathname === "/teardown/preview-home") return serveHome(request, env, { preview: true });
+    // Anything else under /teardown or /links is a static file from ./public.
+    if (pathname.startsWith("/teardown") || pathname.startsWith("/links")) return env.ASSETS.fetch(request);
+    // This Worker answers the whole domain (route "ihatemybrand.com/*") so that homepage links with
+    // tracking on the end, like /?fbclid=... or /?utm_source=..., get the same homepage as "/".
+    // A route can only match those by ending in a wildcard. Every other address belongs to the main
+    // site and is passed through to it untouched.
+    if (env.SITE) return env.SITE.fetch(request);
     return env.ASSETS.fetch(request);
   },
 };

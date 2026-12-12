@@ -4,16 +4,20 @@
 //   GET  /teardown/admin/leads.csv     download (same filters as the page)
 //   POST /teardown/admin/api/lead      { id, stage?, owner?, notes? }
 //   POST /teardown/admin/api/delete    { id }
-//   POST /teardown/admin/api/settings  { paused?, dailyLimit? }
+//   POST /teardown/admin/api/settings  { paused?, dailyLimit?, alertTo?, guidePaused? }
 //   GET  /teardown/admin/lead/<id>     one teardown in full: screenshot, the whole note, contacts, pipeline
 //   POST /teardown/admin/api/delete-many  { ids }
 //   POST /teardown/admin/api/test-run     { url }   a full teardown that skips the daily limit and is filed under Tests
 //   GET  /teardown/admin/prompt        edit the auditor prompt, try it on a site, see past versions
+//   GET  /teardown/admin/settings      pause switches, alert emails, test teardown
+//   GET  /teardown/admin/orders, /order/<id>, /chats, /chat/<id>   orders and guide conversations (see admin-orders.js)
 //   POST /teardown/admin/api/prompt       { prompt }   ("" goes back to the built-in prompt)
 //   POST /teardown/admin/api/prompt-test  { url, prompt }   runs a draft without saving anything
 //
 // Sign-in is HTTP Basic auth. Set the ADMIN_USERS secret to "ned:password,brian:password"
 // so each person has their own login and changes are stamped with who made them.
+// Or give each person their own secret, ADMIN_PASS_NED and ADMIN_PASS_BRIAN, so one password
+// can be reset without retyping the other.
 // (ADMIN_PASSWORD alone still works: one shared password, any username.)
 
 import {
@@ -28,19 +32,14 @@ import { takeScreenshot, saveScreenshot } from "./shot.js";
 import { parseAnalysis, scoreRow, scoreAndAlert } from "./followup.js";
 import { buildAlert, sendAlert, parseRecipients } from "./notify.js";
 import { scoreLabel } from "./analysis.js";
+import { PRIVATE_HEADERS, text, json, page, esc, cap, clip, safeLink, when, CSS, adminNav, shell } from "./admin-ui.js";
+import { handleOrderAdmin, handleOrderAction, needsYou } from "./admin-orders.js";
+import { navCounts } from "./orders.js";
 
-const PRIVATE_HEADERS = { "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" };
 const STAGE_LABELS = {
   new: "New", contacted: "Contacted", replied: "Replied", won: "Won", not_a_fit: "Not a fit", do_not_contact: "Do not contact",
 };
 const SITE = "https://ihatemybrand.com";
-
-function text(body, status, extra = {}) {
-  return new Response(body, { status, headers: { "content-type": "text/plain; charset=utf-8", ...PRIVATE_HEADERS, ...extra } });
-}
-function json(body, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", ...PRIVATE_HEADERS } });
-}
 
 // ---------- sign-in ----------
 
@@ -52,6 +51,18 @@ function adminUsers(env) {
     const name = pair.slice(0, colon).trim().toLowerCase();
     const password = pair.slice(colon + 1).trim();
     if (name && password) users.push({ name, password });
+  }
+  // One secret per person, e.g. ADMIN_PASS_NED and ADMIN_PASS_BRIAN. Resetting one person's
+  // password is then `wrangler secret put ADMIN_PASS_NED` and nobody else's is touched or typed.
+  // A per-person secret wins over that person's entry in ADMIN_USERS.
+  for (const key of Object.keys(env || {})) {
+    const match = /^ADMIN_PASS_([A-Za-z0-9_]{1,40})$/.exec(key);
+    const password = match && typeof env[key] === "string" ? env[key].trim() : "";
+    if (!password) continue;
+    const name = match[1].toLowerCase();
+    const existing = users.find((u) => u.name === name);
+    if (existing) existing.password = password;
+    else users.push({ name, password });
   }
   return users;
 }
@@ -107,19 +118,6 @@ function ownerChoices(env) {
 
 // ---------- rendering ----------
 
-const esc = (value) =>
-  String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const cap = (name) => String(name || "").replace(/^./, (c) => c.toUpperCase());
-const clip = (value, max) => {
-  const s = String(value || "").trim();
-  return s.length > max ? s.slice(0, max - 1).trimEnd() + "…" : s;
-};
-
-function safeLink(url, label) {
-  if (!/^https?:\/\//i.test(String(url || ""))) return esc(label ?? url);
-  return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer nofollow">${esc(label ?? url)}</a>`;
-}
-
 function hostLabel(url) {
   try {
     return new URL(url).hostname.replace(/^www\./, "");
@@ -172,123 +170,6 @@ function queryString(filters, changes = {}) {
   return s ? "?" + s : "";
 }
 
-const CSS = `
-  * { box-sizing: border-box; }
-  body { margin: 0; background: #0b1a33; color: #f4f5f7; font: 15px/1.45 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
-  main { max-width: 1320px; margin: 0 auto; padding: 24px 16px 80px; }
-  h1 { font-size: 26px; margin: 0; }
-  h2 { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: #b4c3de; margin: 0 0 10px; }
-  a { color: #e4ec66; }
-  .muted { color: #b4c3de; font-size: 13px; }
-  .top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; margin-bottom: 22px; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
-  .stat { border: 1px solid #27385b; border-radius: 14px; padding: 14px 16px; }
-  .stat b { display: block; font-size: 30px; line-height: 1.1; }
-  .panel { border: 1px solid #27385b; border-radius: 14px; padding: 16px; margin-bottom: 18px; display: flex; flex-wrap: wrap; gap: 14px 32px; align-items: center; }
-  .panel.paused { border-color: #e4ec66; }
-  .panel label { display: flex; align-items: center; gap: 8px; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-  .tab { text-decoration: none; color: #f4f5f7; border: 1px solid #27385b; border-radius: 999px; padding: 7px 14px; }
-  .tab span { color: #b4c3de; margin-left: 4px; }
-  .tab.on { background: #e4ec66; color: #0b1a33; border-color: #e4ec66; font-weight: 600; }
-  .tab.on span { color: #0b1a33; }
-  .tools { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 14px; }
-  input[type="search"], input[type="number"], select, textarea {
-    font: inherit; color: #f4f5f7; background: #0f2140; border: 1px solid #3a4c72; border-radius: 8px; padding: 8px 10px;
-  }
-  input[type="search"] { width: min(320px, 100%); }
-  input[type="number"] { width: 76px; }
-  input[type="checkbox"] { width: 18px; height: 18px; accent-color: #e4ec66; }
-  select, textarea { width: 100%; }
-  textarea { resize: vertical; min-height: 44px; }
-  :focus-visible { outline: 3px solid #e4ec66; outline-offset: 2px; }
-  .btn { display: inline-block; background: #e4ec66; color: #0b1a33; text-decoration: none; font: inherit; font-weight: 600; padding: 10px 18px; border: 0; border-radius: 999px; cursor: pointer; }
-  .btn.small { padding: 7px 14px; font-size: 14px; }
-  .btn.ghost { background: transparent; color: #f4f5f7; border: 1px solid #5b6c8f; }
-  .link { background: none; border: 0; padding: 6px 0; font: inherit; color: #b4c3de; text-decoration: underline; cursor: pointer; }
-  .link.danger:hover { color: #ff9d8a; }
-  .wrap { overflow-x: auto; border: 1px solid #27385b; border-radius: 14px; }
-  table { border-collapse: collapse; width: 100%; min-width: 1100px; }
-  th, td { text-align: left; vertical-align: top; padding: 12px; border-bottom: 1px solid #27385b; }
-  tr:last-child td { border-bottom: 0; }
-  th { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #b4c3de; }
-  .nowrap { white-space: nowrap; }
-  .wide { min-width: 260px; }
-  .work { width: 230px; }
-  .work > * + * { margin-top: 8px; }
-  .actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .tag { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; background: #e4ec66; color: #0b1a33; border-radius: 999px; padding: 2px 8px; font-weight: 600; }
-  summary { cursor: pointer; font-weight: 600; }
-  details p { margin: 8px 0 0; }
-  td div + div { margin-top: 4px; }
-  #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #f4f5f7; color: #0b1a33; font-weight: 600; padding: 10px 18px; border-radius: 999px; }
-  #toast.bad { background: #ffb4a6; }
-  #toast[hidden] { display: none; }
-  .nav { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid #27385b; }
-  .nav a { text-decoration: none; color: #b4c3de; padding: 10px 14px; border-bottom: 3px solid transparent; margin-bottom: -1px; font-weight: 600; }
-  .nav a.on { color: #f4f5f7; border-bottom-color: #e4ec66; }
-  .cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: 20px; align-items: start; }
-  @media (max-width: 900px) { .cols { grid-template-columns: minmax(0, 1fr); } }
-  .card { border: 1px solid #27385b; border-radius: 14px; padding: 16px; margin-bottom: 18px; }
-  .card p { margin: 0 0 12px; }
-  #prompt { min-height: 520px; font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
-  input[type="text"] { font: inherit; color: #f4f5f7; background: #0f2140; border: 1px solid #3a4c72; border-radius: 8px; padding: 8px 10px; width: 100%; }
-  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
-  .versions { list-style: none; margin: 0; padding: 0; }
-  .versions li { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid #27385b; }
-  .versions li:first-child { border-top: 0; }
-  .score { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .04em; border-radius: 999px; padding: 3px 10px; margin-bottom: 6px; border: 1px solid #5b6c8f; color: #f4f5f7; }
-  .score.hot { background: #e4ec66; color: #0b1a33; border-color: #e4ec66; }
-  .score.warm { border-color: #e4ec66; color: #e4ec66; }
-  .follow { display: block; }
-  input[type="date"] { font: inherit; color: #f4f5f7; background: #0f2140; border: 1px solid #3a4c72; border-radius: 8px; padding: 6px 8px; margin-top: 4px; width: 100%; color-scheme: dark; }
-  .funnel { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-bottom: 18px; }
-  .funnel div { border: 1px solid #27385b; border-radius: 10px; padding: 8px 12px; }
-  .funnel b { font-size: 18px; margin-right: 6px; }
-  .funnel i { font-style: normal; color: #b4c3de; font-size: 13px; }
-  .funnel span { color: #5b6c8f; }
-  .bignum { font-size: 44px; font-weight: 800; line-height: 1; }
-  .meter { display: flex; gap: 14px; flex-wrap: wrap; margin: 10px 0 14px; }
-  .meter div { flex: 1 1 120px; border: 1px solid #27385b; border-radius: 10px; padding: 10px 12px; }
-  .meter b { display: block; font-size: 26px; line-height: 1.1; }
-  .parts { list-style: none; margin: 10px 0 0; padding: 0; }
-  .parts li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 1px solid #27385b; font-size: 14px; }
-  #draftbody { min-height: 260px; }
-  .trail { list-style: none; margin: 0; padding: 0; }
-  .trail li { padding: 9px 0; border-top: 1px solid #27385b; }
-  .trail li:first-child { border-top: 0; }
-  .trail time { display: block; }
-  .addnote { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-  .addnote input { flex: 1 1 200px; width: auto; }
-  .thumb { display: block; width: 120px; height: auto; margin-top: 8px; border-radius: 6px; border: 1px solid #27385b; }
-  .headline { display: block; color: #f4f5f7; font-weight: 600; text-decoration: none; margin-bottom: 4px; }
-  .headline:hover { text-decoration: underline; }
-  .lead h2 { margin-top: 26px; }
-  .lead p { margin: 0 0 12px; font-size: 16px; line-height: 1.55; }
-  .big { font-size: 26px !important; line-height: 1.2 !important; font-weight: 700; margin: 18px 0 0 !important; }
-  .shotbox { margin: 0; }
-  .shotbox img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid #27385b; }
-  .shotbox figcaption { margin-top: 6px; }
-  .q { background: #132849; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
-  .q i { display: block; font-size: 17px; }
-  .q span { display: block; margin-top: 4px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #b4c3de; }
-  .fixsteps { margin: 0; padding-left: 22px; }
-  .fixsteps li { margin-bottom: 10px; font-size: 16px; line-height: 1.5; }
-  .rw { margin-top: 14px; padding-top: 14px; border-top: 1px solid #27385b; }
-  .rw div { display: grid; grid-template-columns: 48px 1fr; gap: 10px; margin-bottom: 8px; align-items: baseline; }
-  .rw span { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #b4c3de; }
-  .rw s { color: #b4c3de; }
-  .rw b { color: #e4ec66; font-size: 18px; }
-  #result { white-space: pre-wrap; }
-  #result b { display: block; margin-top: 10px; color: #b4c3de; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
-  #result h3 { margin: 0; font-size: 19px; }
-`;
-
-function adminNav(active) {
-  const link = (key, href, label) => `<a${key === active ? ' class="on" aria-current="page"' : ""} href="${href}">${label}</a>`;
-  return `<nav class="nav" aria-label="Back office">${link("leads", "/teardown/admin", "Leads")}${link("prompt", "/teardown/admin/prompt", "Auditor prompt")}</nav>`;
-}
-
 const SCRIPT = `
 (function () {
   var toast = document.getElementById("toast"), timer;
@@ -329,6 +210,11 @@ const SCRIPT = `
     }
     if (e.target.id === "alertTo") {
       send("settings", { alertTo: e.target.value }).then(function () { say("Saved"); }).catch(function (err) { say(err.message, true); });
+      return;
+    }
+    if (e.target.id === "guidePaused") {
+      send("settings", { guidePaused: e.target.checked }).then(function () { say("Saved"); setTimeout(function () { location.reload(); }, 500); })
+        .catch(function (err) { say(err.message, true); });
       return;
     }
     if (e.target.id === "paused" || e.target.id === "dailyLimit") {
@@ -411,7 +297,7 @@ function workControls(row, me, owners) {
     .map((o) => `<option value="${esc(o)}"${o === row.owner ? " selected" : ""}>${esc(cap(o))}</option>`)
     .join("")}</select>`;
   const touched = row.updated_at
-    ? `<div class="muted">Changed by ${esc(cap(row.updated_by))}, ${esc(String(row.updated_at).slice(0, 10))}</div>`
+    ? `<div class="muted">Changed by ${esc(cap(row.updated_by))}, ${esc(when(row.updated_at))}</div>`
     : "";
   return `${stageSelect}
       ${ownerSelect}
@@ -450,7 +336,7 @@ function renderRow(row, me, owners) {
 
   return `<tr data-id="${esc(row.id)}" data-domain="${esc(row.domain)}">
     <td><input type="checkbox" class="pick" value="${esc(row.id)}" aria-label="Select ${esc(row.domain)}"></td>
-    <td class="nowrap">${scoreBadge(row)}<div>${esc(String(row.created_at).replace("T", " ").slice(0, 16))}</div>${row.from_cache ? '<div class="muted">repeat site</div>' : ""}${row.follow_up ? `<div class="muted">Follow up ${esc(row.follow_up)}</div>` : ""}</td>
+    <td class="nowrap">${scoreBadge(row)}<div>${esc(when(row.created_at))}</div>${row.from_cache ? '<div class="muted">repeat site</div>' : ""}${row.follow_up ? `<div class="muted">Follow up ${esc(row.follow_up)}</div>` : ""}</td>
     <td>${safeLink(row.final_url || row.input_url, row.domain)}${row.site_title ? `<div class="muted">${esc(clip(row.site_title, 70))}</div>` : ""}${row.country ? `<div class="muted">Visitor in ${esc(row.country)}</div>` : ""}${thumb}</td>
     <td class="wide">${note}</td>
     <td>${contactBlock(row)}</td>
@@ -519,9 +405,9 @@ function renderLeadPage({ row, me, owners, events = [] }) {
       <div class="addnote"><input type="text" id="notetext" maxlength="400" placeholder="Add to the trail: called, left voicemail, sent proposal..." aria-label="Add a note to the trail">
         <button class="btn small" type="button" id="addnote">Add</button>
         <button class="btn small ghost" type="button" id="logreply">They replied</button></div>
-      <ul class="trail">${events.map((e) => `<li><div>${esc(e.detail || e.type)}</div><time class="muted">${esc(String(e.at).replace("T", " ").slice(0, 16))} UTC \u00b7 ${esc(cap(e.by || "system"))}</time></li>`).join("") || '<li class="muted">Nothing yet.</li>'}</ul>
+      <ul class="trail">${events.map((e) => `<li><div>${esc(e.detail || e.type)}</div><time class="muted">${esc(when(e.at))} \u00b7 ${esc(cap(e.by || "system"))}</time></li>`).join("") || '<li class="muted">Nothing yet.</li>'}</ul>
     </div>`;
-  const when = String(row.created_at).replace("T", " ").slice(0, 16);
+  const ranAt = when(row.created_at);
   const facts = [
     row.is_test ? "Test run from the back office" : null,
     row.country ? `Visitor in ${esc(row.country)}` : null,
@@ -549,7 +435,7 @@ function renderLeadPage({ row, me, owners, events = [] }) {
 <div class="top">
   <div><a href="/teardown/admin${row.is_test ? "?tests=1" : ""}">\u2190 All ${row.is_test ? "tests" : "leads"}</a>
     <h1>${esc(row.domain)}</h1>
-    <div class="muted">${esc(when)} UTC. ${safeLink(row.final_url || row.input_url, "Open their site")}${row.site_title ? `. ${esc(clip(row.site_title, 90))}` : ""}</div></div>
+    <div class="muted">${esc(ranAt)}. ${safeLink(row.final_url || row.input_url, "Open their site")}${row.site_title ? `. ${esc(clip(row.site_title, 90))}` : ""}</div></div>
 </div>
 
 <div class="cols">
@@ -573,25 +459,38 @@ function renderLeadPage({ row, me, owners, events = [] }) {
 </body></html>`;
 }
 
-function renderPage({ rows, stats, settings, filters, me, owners, hasCache }) {
+function renderPage({ rows, stats, settings, filters, me, owners, counts, needs }) {
   const tab = (stage, label, count) =>
     `<a class="tab${!filters.tests && !filters.due && (filters.stage || "") === stage ? " on" : ""}" href="/teardown/admin${queryString({ ...filters, tests: false, due: false }, { stage })}">${esc(label)} <span>${count}</span></a>`;
 
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>Teardown back office</title>
+<title>Leads | Back office</title>
 <style>${CSS}</style></head><body><main>
 
 <div class="top">
-  <div><h1>Teardown back office</h1><div class="muted">Signed in as ${esc(cap(me))}. Times are UTC.</div></div>
+  <div><h1>Back office</h1><div class="muted">Signed in as ${esc(cap(me))}. Times are Eastern.</div></div>
   <div style="display:flex;flex-wrap:wrap;gap:10px">
     <a class="btn ghost" href="/teardown/" target="_blank" rel="noopener">Open the teardown page</a>
-    <a class="btn" href="/teardown/admin/leads.csv${queryString(filters)}">Download CSV</a>
+    <a class="btn ghost" href="/teardown/admin/leads.csv${queryString(filters)}">Download leads (CSV)</a>
   </div>
 </div>
 
-${adminNav("leads")}
+${adminNav("leads", counts)}
 
+<h2 class="sectionhead">What needs you</h2>
+<p class="muted sectionsub">Click a box to go straight to it.</p>
+<div class="needs">
+  <a class="need${needs.newOrders ? " hot" : ""}" href="/teardown/admin/orders?status=new"><b>${needs.newOrders}</b>${needs.newOrders === 1 ? "order" : "orders"} not paid yet<span>Sent the brief, hasn’t paid.</span></a>
+  <a class="need${needs.working ? " hot" : ""}" href="/teardown/admin/orders?status=open"><b>${needs.working}</b>${needs.working === 1 ? "job" : "jobs"} paid and in progress<span>Work we owe a client. Start here.</span></a>
+  <a class="need${stats.due ? " hot" : ""}" href="/teardown/admin?due=1"><b>${stats.due}</b>${stats.due === 1 ? "follow-up" : "follow-ups"} due<span>Leads you set a date on.</span></a>
+  <a class="need" href="/teardown/admin?stage=new"><b>${stats.stages.new}</b>new ${stats.stages.new === 1 ? "lead" : "leads"}<span>Ran a teardown. Nobody has reached out.</span></a>
+  <a class="need${needs.liveChats ? " hot" : ""}" href="/teardown/admin/chats"><b>${needs.liveChats}</b>${needs.liveChats === 1 ? "chat" : "chats"} live now<span>${needs.chatsToday} in the last 24 hours.</span></a>
+</div>
+${settings.paused ? '<div class="next"><b>Heads up</b>Teardowns are paused. Visitors see a “check back soon” message. <a href="/teardown/admin/settings">Turn them back on in Settings</a>.</div>' : ""}
+
+<h2 class="sectionhead">Leads</h2>
+<p class="muted sectionsub">Everyone who ran a free teardown, newest first. Click a site to see the full note and the email draft.</p>
 <div class="stats">
   <div class="stat"><b>${stats.today}</b>today</div>
   <div class="stat"><b>${stats.week}</b>last 7 days</div>
@@ -604,27 +503,6 @@ ${adminNav("leads")}
 <div class="funnel" aria-label="Funnel">
   ${[["Teardowns", stats.funnel.teardowns], ["Reachable", stats.funnel.reachable], ["Contacted", stats.funnel.contacted], ["Replied", stats.funnel.replied], ["Won", stats.funnel.won]]
     .map(([label, n], i) => `${i ? '<span aria-hidden="true">\u2192</span>' : ""}<div><b>${n}</b>${label}${i && stats.funnel.teardowns ? ` <i>${Math.round((n / stats.funnel.teardowns) * 100)}%</i>` : ""}</div>`).join("")}
-</div>
-
-<div class="panel${settings.paused ? " paused" : ""}" id="settings">
-  <div><h2 style="margin:0">Teardown controls</h2></div>
-  <label><input type="checkbox" id="paused"${settings.paused ? " checked" : ""}> Pause new teardowns</label>
-  <label>Free teardowns per visitor per day <input type="number" id="dailyLimit" min="1" max="100" value="${settings.dailyLimit}"></label>
-  <span class="muted">${settings.paused ? "Paused. Visitors see a “check back soon” message and nothing is spent on audits." : "Live."}${hasCache ? "" : " The daily limit needs the cache turned on (see README)."}${settings.upcoming ? ` The daily limit changes to ${settings.upcoming.dailyLimit} on ${esc(new Date(settings.upcoming.from).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }))}. Changing the number here cancels that.` : ""}</span>
-</div>
-
-<div class="panel">
-  <div><h2 style="margin:0">Lead alerts</h2></div>
-  <label style="flex:1 1 320px">Email <input type="text" id="alertTo" value="${esc(settings.alertTo)}" placeholder="you@example.com, partner@example.com" autocapitalize="none" spellcheck="false" style="width:auto;flex:1"></label>
-  <button class="btn small ghost" type="button" id="testalert">Send a test alert</button>
-  <span class="muted">An email goes out when a teardown is run and again if the visitor leaves their email. Addresses must be verified in Cloudflare Email Routing.</span>
-</div>
-
-<div class="panel">
-  <div><h2 style="margin:0">Run a test teardown</h2></div>
-  <input type="text" id="testurl" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="yourbrand.com" aria-label="Website to test" style="flex:1 1 220px;width:auto;max-width:360px">
-  <button class="btn small" type="button" id="testrun">Run test</button>
-  <span class="muted" id="teststatus">Skips the daily limit and stays out of your numbers. Costs one audit. Filed under Tests.</span>
 </div>
 
 <nav class="tabs" aria-label="Filter by stage">
@@ -659,14 +537,57 @@ ${adminNav("leads")}
 </body></html>`;
 }
 
-function renderPromptPage({ active, versions, me }) {
+// Controls that used to sit on top of the leads table. One card each, with what it does in plain words.
+function renderSettingsPage({ settings, me, counts, hasCache, hasKey }) {
+  const upcoming = settings.upcoming
+    ? ` The limit changes to ${settings.upcoming.dailyLimit} on ${esc(new Date(settings.upcoming.from).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }))}. Changing the number here cancels that.`
+    : "";
+  const body = `<div class="cols settings">
+  <div>
+    <div class="card${settings.paused ? " paused" : ""}">
+      <h2>Free teardowns</h2>
+      <p class="help">The tool on the site where a visitor drops in their website and gets one note. Each one costs us one AI audit.</p>
+      <label><input type="checkbox" id="paused"${settings.paused ? " checked" : ""}> Pause new teardowns</label>
+      <p class="help">${settings.paused ? "Paused now. Visitors see a “check back soon” message and nothing is spent." : "Live now."}</p>
+      <label>Free teardowns per visitor per day <input type="number" id="dailyLimit" min="1" max="100" value="${settings.dailyLimit}"></label>
+      <p class="help">${hasCache ? "Stops one person running up the bill." : "The daily limit needs the cache turned on (see README)."}${upcoming}</p>
+    </div>
+    <div class="card">
+      <h2>Guide chatbot</h2>
+      <p class="help">The “Not sure what you need?” AI helper on the site. It points visitors to a package. Every chat is saved under Conversations.</p>
+      <label><input type="checkbox" id="guidePaused"${settings.guidePaused ? " checked" : ""}> Turn the chatbot off</label>
+      <p class="help">${hasKey ? (settings.guidePaused ? "Off now. Visitors are told to email hello@ihatemybrand.com." : "On now.") : "Not working: the Claude API key isn’t set on this Worker."}</p>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <h2>Alert emails</h2>
+      <p class="help">Who gets an email when a teardown is run, a visitor leaves their email, or an order comes in. Separate addresses with commas.</p>
+      <label for="alertTo">Send alerts to</label>
+      <input type="text" id="alertTo" value="${esc(settings.alertTo)}" placeholder="you@example.com, partner@example.com" autocapitalize="none" spellcheck="false">
+      <p class="help">Each address must be verified in Cloudflare Email Routing or the alert won’t arrive.</p>
+      <div class="row"><button class="btn small ghost" type="button" id="testalert">Send a test alert</button></div>
+    </div>
+    <div class="card">
+      <h2>Run a test teardown</h2>
+      <p class="help" id="teststatus">Runs the real thing on any site. Skips the daily limit and stays out of your numbers. Costs one audit. Filed under Leads, Tests.</p>
+      <label for="testurl">Website</label>
+      <input type="text" id="testurl" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="yourbrand.com">
+      <div class="row"><button class="btn small" type="button" id="testrun">Run test</button></div>
+    </div>
+  </div>
+</div>`;
+  return shell({ title: "Settings | Back office", active: "settings", me, counts, body, script: SCRIPT });
+}
+
+function renderPromptPage({ active, versions, me, counts }) {
   const usingBuiltIn = !active.prompt;
   const history = versions
     .map((v) => {
       const isCurrent = Number(v.version) === active.version;
       const label = v.prompt ? `${String(v.prompt).length.toLocaleString("en-US")} characters` : "Back to the built-in prompt";
       return `<li><div><b>Version ${esc(v.version)}</b>${isCurrent ? ' <span class="tag">In use</span>' : ""}
-        <div class="muted">${esc(String(v.created_at).replace("T", " ").slice(0, 16))} by ${esc(cap(v.created_by))}. ${esc(label)}</div></div>
+        <div class="muted">${esc(when(v.created_at))} by ${esc(cap(v.created_by))}. ${esc(label)}</div></div>
         <button class="btn small ghost" type="button" data-load="${esc(v.prompt || AUDITOR_PROMPT)}">Load into editor</button></li>`;
     })
     .join("");
@@ -677,9 +598,9 @@ function renderPromptPage({ active, versions, me }) {
 <style>${CSS}</style></head><body><main>
 
 <div class="top">
-  <div><h1>Teardown back office</h1><div class="muted">Signed in as ${esc(cap(me))}. Times are UTC.</div></div>
+  <div><h1>Back office</h1><div class="muted">Signed in as ${esc(cap(me))}. Times are Eastern.</div></div>
 </div>
-${adminNav("prompt")}
+${adminNav("prompt", counts)}
 
 <div class="cols">
   <div>
@@ -837,6 +758,8 @@ async function handleAction(request, env, pathname, me) {
   const validId = /^[0-9a-f-]{36}$/.test(id);
 
   try {
+    const orderAction = await handleOrderAction(env, pathname, body, me);
+    if (orderAction) return orderAction;
     if (pathname === "/teardown/admin/api/lead") {
       if (!validId) return json({ ok: false, error: "Unknown lead." }, 400);
       const found = await updateLead(env.DB, id, { stage: body.stage, owner: body.owner, notes: body.notes, followUp: body.followUp }, me);
@@ -886,6 +809,7 @@ async function handleAction(request, env, pathname, me) {
     if (pathname === "/teardown/admin/api/settings") {
       const changes = {};
       if (typeof body?.paused === "boolean") changes.paused = body.paused;
+      if (typeof body?.guidePaused === "boolean") changes.guidePaused = body.guidePaused;
       if (body?.dailyLimit !== undefined) changes.dailyLimit = body.dailyLimit;
       if (typeof body?.alertTo === "string") changes.alertTo = parseRecipients(body.alertTo).join(", ");
       return json({ ok: true, settings: await saveSettings(env.DB, changes) });
@@ -910,6 +834,10 @@ export async function handleAdmin(request, env, pathname) {
   if (request.method === "POST") return handleAction(request, env, pathname, me);
   if (request.method !== "GET" && request.method !== "HEAD") return text("Not allowed.", 405);
 
+  const counts = await navCounts(env.DB);
+  const orderPage = await handleOrderAdmin(request, env, pathname, me, { counts, owners: ownerChoices(env) });
+  if (orderPage) return orderPage;
+
   const params = new URL(request.url).searchParams;
   const filters = {
     stage: STAGES.includes(params.get("stage")) ? params.get("stage") : "",
@@ -932,13 +860,13 @@ export async function handleAdmin(request, env, pathname) {
     });
   }
   if (pathname === "/teardown/admin" || pathname === "/teardown/admin/") {
-    const [rows, stats, settings] = await Promise.all([
+    const [rows, stats, settings, needs] = await Promise.all([
       listLeads(env.DB, { ...filters, limit: 500 }),
       leadStats(env.DB),
       getSettings(env.DB),
+      needsYou(env.DB),
     ]);
-    const page = renderPage({ rows, stats, settings, filters, me, owners: ownerChoices(env), hasCache: Boolean(env.TEARDOWN_KV) });
-    return new Response(page, { headers: { "content-type": "text/html; charset=utf-8", ...PRIVATE_HEADERS } });
+    return page(renderPage({ rows, stats, settings, filters, me, owners: ownerChoices(env), counts, needs }));
   }
   if (pathname.startsWith("/teardown/admin/lead/")) {
     const id = pathname.slice("/teardown/admin/lead/".length);
@@ -947,9 +875,13 @@ export async function handleAdmin(request, env, pathname) {
     const events = await listEvents(env.DB, id);
     return new Response(renderLeadPage({ row, me, owners: ownerChoices(env), events }), { headers: { "content-type": "text/html; charset=utf-8", ...PRIVATE_HEADERS } });
   }
+  if (pathname === "/teardown/admin/settings") {
+    const settings = await getSettings(env.DB);
+    return page(renderSettingsPage({ settings, me, counts, hasCache: Boolean(env.TEARDOWN_KV), hasKey: Boolean(env.ANTHROPIC_API_KEY) }));
+  }
   if (pathname === "/teardown/admin/prompt") {
     const [active, versions] = await Promise.all([getActivePrompt(env.DB), listPromptVersions(env.DB)]);
-    return new Response(renderPromptPage({ active, versions, me }), { headers: { "content-type": "text/html; charset=utf-8", ...PRIVATE_HEADERS } });
+    return new Response(renderPromptPage({ active, versions, me, counts }), { headers: { "content-type": "text/html; charset=utf-8", ...PRIVATE_HEADERS } });
   }
   return text("Not found.", 404);
 }

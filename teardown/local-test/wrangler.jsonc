@@ -1,0 +1,10 @@
+// Local testing only. The real wrangler.jsonc (with the live bindings) stays as it is.
+{
+  "name": "ihmb-teardown-localtest",
+  "main": "local-entry.js",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "../public", "binding": "ASSETS" },
+  "d1_databases": [{ "binding": "DB", "database_name": "localtest", "database_id": "00000000-0000-0000-0000-000000000000" }],
+  "kv_namespaces": [{ "binding": "TEARDOWN_KV", "id": "localtestkv" }],
+  "vars": { "ADMIN_USERS": "ned:testpass,brian:testpass" }
+}

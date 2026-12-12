@@ -12,9 +12,12 @@
     // Free link-in-bio pages: the builder at /links and everyone's pages at /links/<name>.
     { "pattern": "ihatemybrand.com/links*", "zone_name": "ihatemybrand.com" },
     { "pattern": "www.ihatemybrand.com/links*", "zone_name": "ihatemybrand.com" },
-    // The homepage only. Remove these two lines to put the homepage back exactly as the main site serves it.
-    { "pattern": "ihatemybrand.com/", "zone_name": "ihatemybrand.com" },
-    { "pattern": "www.ihatemybrand.com/", "zone_name": "ihatemybrand.com" }
+    // The whole domain. It has to end in a wildcard so the homepage also matches when a link has tracking on the
+    // end (/?fbclid=..., /?utm_source=...); a route cannot name a query string. The Worker changes the homepage only
+    // and passes every other address straight to the main site (see the end of fetch() in src/index.js).
+    // To put the homepage back exactly as the main site serves it, remove these two lines.
+    { "pattern": "ihatemybrand.com/*", "zone_name": "ihatemybrand.com" },
+    { "pattern": "www.ihatemybrand.com/*", "zone_name": "ihatemybrand.com" }
   ],
 
   // The main site's Worker. home.js asks it for the homepage, then adds the teardown band, nav link and thumbs logo.

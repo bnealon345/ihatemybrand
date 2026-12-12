@@ -4,15 +4,10 @@
 
 const DEFAULT_MODEL = "claude-sonnet-5-5";
 
-// The offers on ihatemybrand.com. Update here when the pricing section changes.
-export const PACKAGES = [
-  { name: "Logo Fix", price: "$249", days: 3 },
-  { name: "Brand Kit", price: "$599", days: 5 },
-  { name: "Ad Pack", price: "$299", days: 3 },
-  { name: "Content Kit", price: "$399", days: 5 },
-  { name: "Website", price: "$999", days: 7 },
-  { name: "I Hate Everything", price: "$1,999", days: 10 },
-];
+// The offers on ihatemybrand.com, read from the one catalog so a price change there reaches the lead read too.
+import { PACKAGES as CATALOG } from "./packages.js";
+
+export const PACKAGES = CATALOG.map((p) => ({ name: p.name, price: p.priceLabel, days: p.days }));
 
 const SYSTEM = `You are the sales analyst for I Hate My Brand, a two-person brand studio that fixes logos, brand kits, ads, content and websites for US businesses at flat prices with no sales calls.
 

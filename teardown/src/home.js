@@ -6,8 +6,14 @@
 //   1. "Free teardown" and "Link in bio" links in the nav
 //   2. the thumbs logo beside the hero headline, flipping to thumbs-up when "hate" turns to "love"
 //   3. the "Drop your website" band under the hero
+//   4. current prices on the pricing cards, whose buttons open the order pop-up instead of an email
+//   5. the "Break it down" section after pricing, and the guide chatbot
 // If the main site's markup changes and a target isn't found, that piece is skipped and the page is
 // served as the main site sent it. To switch all of this off, remove the two "/" routes in wrangler.jsonc.
+
+import { PACKAGES, BUNDLE_SAVING, FIVE_PAGE_PRICE, findPackage } from "./packages.js";
+import { checkoutOn } from "./pay.js";
+import { breakdownSection, widgetTags } from "./order-ui.js";
 
 const CSS = `
 nav a.tdn{display:inline-flex;align-items:center;gap:8px;color:var(--paper);font-weight:700}
@@ -106,6 +112,80 @@ export function applyCopyEdits(html) {
   return out;
 }
 
+// ---------- prices and order buttons ----------
+//
+// The pricing cards on the main site each end in a button that opens an email:
+//   mailto:hello@ihatemybrand.com?subject=Order: Brand Kit ($599)
+// Two things happen to them here:
+//   1. Prices are brought in line with src/packages.js. Each card's price sits between the previous
+//      card's button and its own, so the old number is only replaced inside that stretch of the page.
+//      That keeps "$999" on the Website card from touching the "$1,999" five-page price, and so on.
+//   2. The button stops opening an email and opens the order pop-up instead (or /teardown/order
+//      when JavaScript is off).
+// Like the copy edits above, each change only applies while the old wording is there. When the
+// main site's own file is updated with the new prices, set OLD_PRICES to match and these do nothing.
+
+/** What the main site's file says today. Only used to find the numbers to replace. */
+const OLD_PRICES = { logo: 249, "brand-kit": 599, "ad-pack": 299, "content-kit": 399, website: 999, everything: 1999 };
+const OLD_BUNDLE_SAVING = 297;
+const OLD_FIVE_PAGE_PRICE = 1999; // "(5 pages: $1,999)" on the Website card
+
+const ORDER_LINK = /href=(["'])mailto:hello@ihatemybrand\.com\?subject=([^"']*)\1/gi;
+const withCommas = (n) => Number(n).toLocaleString("en-US");
+
+function subjectPackage(encoded) {
+  let subject = encoded.replace(/&amp;/g, "&").replace(/\+/g, " ");
+  try {
+    subject = decodeURIComponent(subject);
+  } catch {
+    // not encoded, use as written
+  }
+  const name = (subject.match(/^\s*Order:\s*([^($]+?)\s*(?:\(|$)/i) || [])[1];
+  return name ? findPackage(name) : null;
+}
+
+/** Swaps one number for another, but never inside a longer number ("999" inside "1,999" is left alone). */
+function swapNumber(text, from, to) {
+  if (from === to) return text;
+  const escaped = withCommas(from).replace(/,/g, ",?");
+  return text.replace(new RegExp(`(^|[^0-9,.])${escaped}(?![0-9]|,[0-9])`, "g"), `$1${withCommas(to)}`);
+}
+
+export function applyPriceEdits(html) {
+  // Where each pricing card's order button is, in page order.
+  const buttons = [];
+  for (const m of html.matchAll(ORDER_LINK)) {
+    const pkg = subjectPackage(m[2]);
+    if (pkg) buttons.push({ pkg, start: m.index, end: m.index + m[0].length });
+  }
+  if (!buttons.length) return html;
+
+  let out = "";
+  let cursor = 0;
+  // The stretch before the first button reaches back to the start of the pricing section at most.
+  const firstFloor = Math.max(0, html.lastIndexOf("<section", buttons[0].start));
+  buttons.forEach((button, i) => {
+    const from = i === 0 ? firstFloor : buttons[i - 1].end;
+    let card = html.slice(from, button.start);
+    card = swapNumber(card, OLD_PRICES[button.pkg.slug], button.pkg.price);
+    if (button.pkg.slug === "everything") card = swapNumber(card, OLD_BUNDLE_SAVING, BUNDLE_SAVING);
+    if (button.pkg.slug === "website") card = swapNumber(card, OLD_FIVE_PAGE_PRICE, FIVE_PAGE_PRICE);
+    out += html.slice(cursor, from) + card
+      + `href="/teardown/order?package=${button.pkg.slug}" data-ihmb-order="${button.pkg.slug}"`;
+    cursor = button.end;
+  });
+  out += html.slice(cursor);
+
+  // Mentions outside the cards, such as the "Logo Fix · $249 · 3 days" caption under the before/after slider.
+  for (const pkg of PACKAGES) {
+    const old = OLD_PRICES[pkg.slug];
+    if (old === pkg.price) continue;
+    const name = pkg.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    out = out.replace(new RegExp(`(${name}\\s*(?:·|&middot;|&#183;|-|:)\\s*\\$)${withCommas(old).replace(/,/g, ",?")}(?![0-9])`, "g"), `$1${withCommas(pkg.price)}`);
+  }
+  return out;
+}
+
 function isLocal(hostname) {
   return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
 }
@@ -125,18 +205,26 @@ export async function serveHome(request, env, { preview = false } = {}) {
 
   // The page is small (tens of kilobytes), so it is read whole for the copy edits.
   const original = await res.text();
-  const edited = applyCopyEdits(original);
+  const edited = applyPriceEdits(applyCopyEdits(original));
   const headers = new Headers(res.headers);
   headers.delete("content-length");
   headers.delete("content-encoding");
   res = new Response(edited, { status: res.status, headers });
   if (typeof HTMLRewriter === "undefined") return res;
 
+  const checkout = checkoutOn(env);
+  const widgets = widgetTags({ checkout });
   const out = new HTMLRewriter()
     .on("head", { element(el) { el.append(`<style>${CSS}</style>`, { html: true }); } })
     .on("header nav a.btn", { element(el) { el.before(NAV_LINK, { html: true }); } })
     .on("section.hero h1", { element(el) { el.prepend(THUMB, { html: true }); } })
     .on("section.hero", { element(el) { el.after(BAND, { html: true }); } })
+    // The small "A brand studio · From the team behind I Hate Social" line above the headline is not wanted.
+    .on("section.hero span.eyebrow", { element(el) { el.remove(); } })
+    // Ordering: the "Break it down" section after pricing, plus the pop-up and the guide chatbot.
+    .on("head", { element(el) { el.append(widgets.head, { html: true }); } })
+    .on("#services", { element(el) { el.after(breakdownSection({ checkout }), { html: true }); } })
+    .on("body", { element(el) { el.append(widgets.body, { html: true }); } })
     .transform(res);
 
   if (!preview) return out;

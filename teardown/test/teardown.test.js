@@ -634,14 +634,14 @@ test("pause switch and daily limit control the public teardown", async () => {
   assert.deepEqual([(await run(0)).status, (await run(1)).status, (await run(2)).status], [200, 200, 429]);
 
   const paused = await (await admin(env, "/teardown/admin/api/settings", { body: { paused: true } })).json();
-  assert.deepEqual(paused.settings, { paused: true, dailyLimit: 2, alertTo: "" });
+  assert.deepEqual(paused.settings, { paused: true, dailyLimit: 2, alertTo: "", guidePaused: false });
   const calls = net.calls.length;
   const blocked = await run(3);
   assert.equal(blocked.status, 503);
   assert.equal((await blocked.json()).error.code, "paused");
   assert.equal(net.calls.length, calls, "nothing is fetched or spent while paused");
   assert.equal((await run(0)).status, 200, "sites already audited today still load from cache");
-  assert.match(await (await admin(env, "/teardown/admin")).text(), /id="paused" checked/);
+  assert.match(await (await admin(env, "/teardown/admin/settings")).text(), /id="paused" checked/);
 
   await admin(env, "/teardown/admin/api/settings", { body: { paused: false, dailyLimit: 10 } });
   assert.equal((await run(3)).status, 200);
@@ -780,12 +780,15 @@ test("homepage additions are applied to the real markup", async () => {
     const res = await worker.fetch(new Request("https://ihatemybrand.com/teardown/preview-home"), env, {});
     assert.equal(await res.text(), "rewritten");
     assert.equal(res.headers.get("x-robots-tag"), "noindex, nofollow");
-    assert.deepEqual(calls.map((c) => c[0]), ["head", "header nav a.btn", "section.hero h1", "section.hero"]);
+    // The last three add ordering: the pop-up's stylesheet, the "Break it down" section after pricing, and the pop-up and guide scripts.
+    assert.deepEqual(calls.map((c) => c[0]), ["head", "header nav a.btn", "section.hero h1", "section.hero", "section.hero span.eyebrow", "head", "#services", "body"]);
 
     const added = {};
     for (const [selector, handlers] of calls) {
-      const record = (how) => (content, opts) => { added[selector] = { how, content, html: opts?.html }; };
-      handlers.element({ append: record("append"), before: record("before"), prepend: record("prepend"), after: record("after") });
+      // "head" is used twice; keep the first (the teardown styles) under "head" and the second under "head#2".
+      const key = selector in added ? selector + "#2" : selector;
+      const record = (how) => (content, opts) => { added[key] = { how, content, html: opts?.html }; };
+      handlers.element({ append: record("append"), before: record("before"), prepend: record("prepend"), after: record("after"), remove: () => { added[key] = { how: "remove", html: true }; } });
     }
     assert.equal(added["header nav a.btn"].how, "before");
     assert.match(added["header nav a.btn"].content, /href="\/teardown\/">Free teardown/);
@@ -794,6 +797,11 @@ test("homepage additions are applied to the real markup", async () => {
     assert.equal(added["section.hero"].how, "after");
     assert.match(added["section.hero"].content, /<form action="\/teardown\/" method="get">[\s\S]*name="url"/);
     assert.match(added["head"].content, /h1:has\(\.swap\.hov:hover\) \.ihmb-thumb \.thumb\{transform:rotate\(180deg\)\}/);
+    assert.match(added["head#2"].content, /\/teardown\/order\.css/);
+    assert.equal(added["section.hero span.eyebrow"].how, "remove");
+    assert.equal(added["#services"].how, "after");
+    assert.match(added["#services"].content, /id="breakdown"[\s\S]*data-ihmb-order="everything"/);
+    assert.match(added["body"].content, /id="ihx-data"[\s\S]*\/teardown\/order\.js/);
     assert.ok(Object.values(added).every((a) => a.html === true));
   } finally {
     delete globalThis.HTMLRewriter;
@@ -1064,7 +1072,7 @@ test("a new lead is analysed, scored, logged and announced by email", async () =
   assert.equal(read.businessScore, 7);
   assert.equal(read.brandScore, 4);
   assert.equal(read.package, "Website");
-  assert.equal(read.packagePrice, "$999");
+  assert.equal(read.packagePrice, "$749");
   // 7*4 business + (10-4)*2 room to fix + 12 site email + 6 phone
   assert.equal(row.lead_score, 28 + 12 + 12 + 6);
 
@@ -1073,7 +1081,7 @@ test("a new lead is analysed, scored, logged and announced by email", async () =
   assert.equal(mail.from, "alerts@ihatemybrand.com");
   assert.equal(mail.subject, "New teardown: bobsauto.com. Lead score 58 (Warm)");
   assert.match(mail.text, /On their site: service@bobsauto\.com/);
-  assert.match(mail.text, /Suggested: Website \(\$999\)/);
+  assert.match(mail.text, /Suggested: Website \(\$749\)/);
   assert.match(mail.text, new RegExp("https://ihatemybrand\\.com/teardown/admin/lead/" + row.id));
   assert.match(mail.text, /Draft email[\s\S]*Your headline says nothing/);
 
@@ -1152,7 +1160,7 @@ test("the lead page shows the score, the read, an editable draft and the trail",
   assert.match(page, /<div class="bignum">58/);
   assert.match(page, /Business looks real: 7\/10<\/span><b>\+28<\/b>/);
   assert.match(page, /<b>Payroll software company\.<\/b> Sells payroll software to restaurants\./);
-  assert.match(page, /Pitch: Website \(\$999\)/);
+  assert.match(page, /Pitch: Website \(\$749\)/);
   assert.match(page, /id="draftto" value="service@bobsauto\.com"/);
   assert.match(page, /id="draftsubject" value="Your headline says nothing"/);
   assert.match(page, /Brian\nI Hate My Brand<\/textarea>/, "the draft is signed with whoever is signed in");

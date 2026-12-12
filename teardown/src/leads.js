@@ -60,7 +60,7 @@ const LATER_COLUMNS = {
 };
 
 export const STAGES = ["new", "contacted", "replied", "won", "not_a_fit", "do_not_contact"];
-export const DEFAULT_SETTINGS = { paused: false, dailyLimit: 5, alertTo: "" };
+export const DEFAULT_SETTINGS = { paused: false, dailyLimit: 5, alertTo: "", guidePaused: false };
 const CLOSED_STAGES = ["won", "not_a_fit", "do_not_contact"];
 const todayDate = (now = new Date()) => now.toISOString().slice(0, 10);
 
@@ -319,6 +319,7 @@ export async function getSettings(db, now = new Date()) {
     if (row.key === "paused") out.paused = row.value === "1";
     if (row.key === "dailyLimit") out.dailyLimit = validLimit(row.value) ?? out.dailyLimit;
     if (row.key === "alertTo") out.alertTo = String(row.value || "");
+    if (row.key === "guidePaused") out.guidePaused = row.value === "1";
     if (row.key === "scheduledLimit") nextLimit = validLimit(row.value);
     if (row.key === "scheduledLimitFrom") nextFrom = row.value;
   }
@@ -336,6 +337,7 @@ export async function saveSettings(db, changes) {
     db.prepare(`INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`).bind(key, value).run();
   if (changes.paused !== undefined) await put("paused", changes.paused ? "1" : "0");
   if (changes.alertTo !== undefined) await put("alertTo", String(changes.alertTo || "").slice(0, 400));
+  if (changes.guidePaused !== undefined) await put("guidePaused", changes.guidePaused ? "1" : "0");
   if (changes.dailyLimit !== undefined) {
     const n = Number(changes.dailyLimit);
     if (!Number.isInteger(n) || n < 1 || n > 100) throw new RangeError("The daily limit must be a whole number from 1 to 100.");
