@@ -75,6 +75,12 @@ header .lockup .mark .thumb *{fill:var(--navy)}
 html,body{overflow-x:clip}
 /* A highlight that covers the whole word, top to bottom. */
 .ihmb-hl{display:inline-block;background:var(--lime);color:var(--navy);padding:.08em .16em .04em;line-height:1;border-radius:.06em;transform:rotate(-1.5deg)}
+/* Before/after slider: the mocked-up bad logo against the real one. */
+.ba .ihmb-real{background:#f4f5f7;padding:clamp(14px,3vw,36px)}
+.ba .ihmb-real img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain}
+.ihmb-ugly{position:relative;transform:rotate(-3deg)}
+.ihmb-ugly .t{filter:drop-shadow(4px 4px 0 #000)}
+.ihmb-ugly .burst{display:inline-block;margin-top:14px;padding:8px 16px;background:#ff0;border:3px dashed #f00;color:#f00;font-weight:700;font-size:clamp(12px,1.6vw,22px);transform:rotate(6deg);text-transform:uppercase}
 /* The band of things we fix. */
 .iht{overflow:hidden;background:var(--lime);color:var(--navy);border-block:3px solid var(--navy);padding:14px 0;transform:rotate(-1.2deg) scale(1.03);margin:clamp(18px,3vw,40px) 0}
 .iht-track{display:flex;align-items:center;gap:26px;width:max-content;white-space:nowrap;will-change:transform}
@@ -190,13 +196,21 @@ const COPY_EDITS = [
     replace: "<p>The team that built brands for pro athletes and Fortune 50 companies now fixes small-business brands, from $249.</p>",
   },
   {
-    // The before/after slider is an invented example, so it is labelled as one up front.
+    // The before/after slider: a bad version we mocked up, against a real logo Brian designed.
     find: /<span class="eyebrow">Before \/ after<\/span><h2>Drag the<br>/,
-    replace: "<span class=\"eyebrow\">An example \u00b7 made up</span><h2>Drag the<br>",
+    replace: "<span class=\"eyebrow\">Before: our mock-up \u00b7 After: real work</span><h2>Drag the<br>",
+  },
+  {
+    find: /<p>Same business\. Same name\.[^<]*<\/p>/,
+    replace: "<p>Same name. Same city. One looks like a flyer taped to a pole. The other is the logo we designed for The Program NYC. Drag the slider.</p>",
+  },
+  {
+    find: /<div class="side before">[\s\S]*?<div class="handle"/,
+    replace: "<div class=\"side before\"><div class=\"ugly ihmb-ugly\"><div class=\"e\">\ud83c\udfc0\ud83d\uddfd\u2b50</div><div class=\"t\">The Program!!!</div><div class=\"s\">~ New York City ~</div><div class=\"burst\">Sign Up Now</div></div></div>\n      <div class=\"side after ihmb-real\"><img src=\"/teardown/work/program-circle.webp\" width=\"1000\" height=\"997\" alt=\"The Program New York City logo\" loading=\"lazy\"></div>\n      <div class=\"handle\"",
   },
   {
     find: /<span>Bob's is made up\. Your before\/after could be next\.<\/span>/,
-    replace: "<span>Bob's is a made-up shop, here to show what a Logo Fix changes. The real work is above.</span>",
+    replace: "<span>The \u201cbefore\u201d is a bad version we mocked up to show the difference. The \u201cafter\u201d is the real logo we designed for The Program NYC.</span>",
   },
   {
     // Ned Rossi's bio in the team section.
