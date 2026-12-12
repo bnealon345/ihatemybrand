@@ -781,15 +781,17 @@ test("homepage additions are applied to the real markup", async () => {
     assert.equal(await res.text(), "rewritten");
     assert.equal(res.headers.get("x-robots-tag"), "noindex, nofollow");
     // The last three add ordering: the pop-up's stylesheet, the "Break it down" section after pricing, and the pop-up and guide scripts.
-    assert.deepEqual(calls.map((c) => c[0]), ["head", "header nav a.btn", "section.hero h1", "section.hero", "section.hero span.eyebrow", "head", "#services", "section#work", "section#how", "footer", "body"]);
+    assert.deepEqual(calls.map((c) => c[0]), ["head", "header nav a.btn", "section.hero h1", "section.hero", "section.hero span.eyebrow", "head", "#services", "section#work", "section#how", "section#order h2", "section#order p", "section#order a", "footer", "body"]);
 
     const added = {};
     for (const [selector, handlers] of calls) {
       // "head" is used twice; keep the first (the teardown styles) under "head" and the second under "head#2".
       const key = selector in added ? selector + "#2" : selector;
       const record = (how) => (content, opts) => { added[key] = { how, content, html: opts?.html }; };
-      handlers.element({ append: record("append"), before: record("before"), prepend: record("prepend"), after: record("after"), remove: () => { added[key] = { how: "remove", html: true }; } });
+      handlers.element({ append: record("append"), before: record("before"), prepend: record("prepend"), after: record("after"), setInnerContent: record("set"), setAttribute: () => {}, remove: () => { added[key] = { how: "remove", html: true }; } });
     }
+    assert.match(added["section#order h2"].content, /class="ihmb-hl">Start fixing\./);
+    assert.match(added["section#order a"].content, /Pick your fix/);
     assert.equal(added["header nav a.btn"].how, "before");
     assert.match(added["header nav a.btn"].content, /href="\/teardown\/">Free teardown/);
     assert.equal(added["section.hero h1"].how, "prepend");

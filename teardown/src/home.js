@@ -73,6 +73,8 @@ header .lockup .mark .thumb *{fill:var(--navy)}
 .ihw-box .ihw-x{position:absolute;top:18px;right:18px}
 @media (max-width:700px){.ihw-box figure{max-width:calc(100vw - 24px)}.ihw-box .ihw-prev,.ihw-box .ihw-next{position:absolute;bottom:18px}.ihw-box .ihw-prev{left:calc(50% - 62px)}.ihw-box .ihw-next{left:calc(50% + 10px)}.ihw-box figure img{max-height:calc(100dvh - 190px)}}
 html,body{overflow-x:clip}
+/* A highlight that covers the whole word, top to bottom. */
+.ihmb-hl{display:inline-block;background:var(--lime);color:var(--navy);padding:.08em .16em .04em;line-height:1;border-radius:.06em;transform:rotate(-1.5deg)}
 /* The band of things we fix. */
 .iht{overflow:hidden;background:var(--lime);color:var(--navy);border-block:3px solid var(--navy);padding:14px 0;transform:rotate(-1.2deg) scale(1.03);margin:clamp(18px,3vw,40px) 0}
 .iht-track{display:flex;align-items:center;gap:26px;width:max-content;white-space:nowrap;will-change:transform}
@@ -502,6 +504,7 @@ export async function serveHome(request, env, { preview = false } = {}) {
 
   const checkout = checkoutOn(env);
   const widgets = widgetTags({ checkout });
+  const closing = { p: 0, a: 0 };
   const out = new HTMLRewriter()
     .on("head", { element(el) { el.append(`<style>${CSS}</style>`, { html: true }); } })
     .on("header nav a.btn", { element(el) { el.before(NAV_LINK, { html: true }); } })
@@ -515,6 +518,11 @@ export async function serveHome(request, env, { preview = false } = {}) {
     // More real work under the case studies, a quiet team link in the footer, and the motion script.
     .on("section#work", { element(el) { el.append(MORE_WORK_HTML, { html: true }); } })
     .on("section#how", { element(el) { el.before(TICKER_HTML, { html: true }); } })
+    // The closing section: the order form is on this page, so it sends people to the packages
+    // instead of promising to email a link.
+    .on("section#order h2", { element(el) { el.setInnerContent(`Done hating?<br><span class="ihmb-hl">Start fixing.</span>`, { html: true }); } })
+    .on("section#order p", { element(el) { if (closing.p++ === 0) el.setInnerContent("Pick a fix and answer a few questions right here. No calls, no meetings. We get to work."); else el.remove(); } })
+    .on("section#order a", { element(el) { if (closing.a++ === 0) { el.setAttribute("href", "#services"); el.setInnerContent(`Pick your fix <span aria-hidden="true">\u2192</span>`, { html: true }); } else el.remove(); } })
     .on("footer", { element(el) { el.append(TEAM_LINK, { html: true }); } })
     .on("body", { element(el) { el.append(widgets.body + MOTION_SCRIPT, { html: true }); } })
     .transform(res);
