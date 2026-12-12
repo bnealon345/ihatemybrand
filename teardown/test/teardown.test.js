@@ -781,7 +781,7 @@ test("homepage additions are applied to the real markup", async () => {
     assert.equal(await res.text(), "rewritten");
     assert.equal(res.headers.get("x-robots-tag"), "noindex, nofollow");
     // The last three add ordering: the pop-up's stylesheet, the "Break it down" section after pricing, and the pop-up and guide scripts.
-    assert.deepEqual(calls.map((c) => c[0]), ["head", "header nav a.btn", "section.hero h1", "section.hero", "section.hero span.eyebrow", "head", "#services", "body"]);
+    assert.deepEqual(calls.map((c) => c[0]), ["head", "header nav a.btn", "section.hero h1", "section.hero", "section.hero span.eyebrow", "head", "#services", "section#work", "footer", "body"]);
 
     const added = {};
     for (const [selector, handlers] of calls) {

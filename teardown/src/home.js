@@ -34,6 +34,40 @@ header .lockup .mark .thumb *{fill:var(--navy)}
 #team .person .body p{font-size:clamp(18px,1.45vw,21px);line-height:1.55}
 #team .role,#team .laurels span{font-size:14px}
 
+/* ---- Work: the projects are cards that pin as you scroll, each sliding over the one before. ---- */
+@media (min-width:900px) and (min-height:720px) and (prefers-reduced-motion:no-preference){
+  #work .case{position:sticky;top:calc(98px + var(--i,0)*16px);background:#132849;border:1px solid var(--line);border-radius:28px;padding:clamp(22px,2.6vw,40px);margin-top:30px;box-shadow:0 -22px 44px rgba(5,12,26,.6)}
+  #work .case:nth-child(3){--i:1}
+  #work .case:nth-child(4){--i:2}
+  #work .wrap{padding-bottom:40px}
+}
+#work .shot{overflow:hidden}
+#work .shot img{transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+#work .shot:hover img{transform:scale(1.05)}
+/* More work: a strip of pieces that drifts sideways as the page scrolls. On phones it is a swipeable row. */
+.ihw{padding:clamp(40px,5vw,72px) 0 0}
+.ihw-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:22px}
+.ihw-head h3{font-size:clamp(28px,3.4vw,48px);line-height:1;margin:10px 0 0}
+.ihw-head p{margin:0;color:var(--sky,#b4c9e8);font-size:17px}
+.ihw-view{overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 var(--pad)}
+.ihw-view::-webkit-scrollbar{display:none}
+.ihw-track{display:flex;gap:18px;list-style:none;margin:0;padding:0;width:max-content;will-change:transform}
+.ihw-track li{scroll-snap-align:center;flex:none}
+.ihw-track figure{margin:0}
+.ihw-track img{display:block;height:clamp(210px,27vw,360px);width:auto;border-radius:20px;border:1px solid var(--line);background:#0e2040}
+.ihw-track figcaption{margin-top:10px;display:flex;gap:10px;align-items:baseline}
+.ihw-track figcaption b{font-size:17px}
+.ihw-track figcaption span{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--sky,#b4c9e8)}
+.ihw.moving .ihw-view{overflow:hidden}
+/* Scrolling off the hero flips the thumb up and turns "hate" into "love". */
+.hero h1.ihmb-loved .ihmb-thumb .thumb{transform:rotate(180deg)}
+.hero h1.ihmb-loved .swap.hov .a{opacity:0;transform:translateY(.25em)}
+.hero h1.ihmb-loved .swap.hov .b{opacity:1;transform:none}
+/* A quiet way in for the two founders. */
+.ihmb-team{display:block;text-align:center;padding:0 0 22px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.ihmb-team a{color:inherit;opacity:.38;text-decoration:none}
+.ihmb-team a:hover,.ihmb-team a:focus-visible{opacity:1}
+
 /* Less air between the top bar and the headline. The main site's spacing allowed for the small line above the headline, which is removed below. */
 section.hero{padding-top:clamp(20px,3.2vw,48px)}
 /* The headline is capped a little lower than the main site's 200px so both lines fit beside the thumb. */
@@ -135,6 +169,81 @@ const COPY_EDITS = [
     replace: "<p>Most businesses start with whatever was quick: a logo from a friend, a website from years ago. It did the job then. Now it's the first thing a new customer sees, and it makes you look smaller than you are.</p>",
   },
 ];
+
+// More pieces of work, shown as a strip under the three case studies. The images live in
+// public/teardown/work/. To add one: drop the image there and add a line here.
+const MORE_WORK = [
+  { src: "program-circle.webp", w: 1000, h: 997, name: "The Program NYC", what: "Logo", alt: "The Program New York City circular logo" },
+  { src: "program-wordmark.webp", w: 1200, h: 519, name: "The Program NYC", what: "Wordmark", alt: "The Program horizontal logo on black" },
+  { src: "saint-lockup.webp", w: 1000, h: 817, name: "SAINT", what: "Logo", alt: "SAINT wordmark with griffin mark" },
+  { src: "searchpath-home-staffing.webp", w: 1200, h: 675, name: "SearchPath", what: "Social graphics", alt: "SearchPath graphic: how to start a home staffing and recruiting business" },
+  { src: "program-icon.webp", w: 1000, h: 997, name: "The Program NYC", what: "Icon", alt: "The Program icon on black" },
+  { src: "zenith-podcast.webp", w: 1184, h: 672, name: "Zenith Search Partners", what: "Podcast cover", alt: "Zenith Search Partners Podcast cover art" },
+  { src: "saint-griffin.webp", w: 1000, h: 714, name: "SAINT", what: "Mark", alt: "SAINT griffin mark" },
+  { src: "searchpath-work-from-home.webp", w: 1200, h: 675, name: "SearchPath", what: "Social graphics", alt: "SearchPath graphic: do you want to work from home?" },
+];
+
+const MORE_WORK_HTML = `
+<div class="ihw" id="more-work">
+  <div class="wrap ihw-head"><div><span class="eyebrow">More work</span><h3>Logos, social and cover art.</h3></div></div>
+  <div class="ihw-view" tabindex="0" aria-label="More work samples, scroll sideways"><ul class="ihw-track">
+${MORE_WORK.map((m) => `    <li><figure><img src="/teardown/work/${m.src}" width="${m.w}" height="${m.h}" alt="${m.alt}" loading="lazy"><figcaption><b>${m.name}</b><span>${m.what}</span></figcaption></figure></li>`).join("\n")}
+  </ul></div>
+</div>`;
+
+const TEAM_LINK = `<div class="ihmb-team"><a href="/teardown/admin" rel="nofollow">Team</a></div>`;
+
+// Small touches of movement. Everything here is optional: if it fails or the visitor has asked for
+// reduced motion, the page is simply still.
+const MOTION_SCRIPT = `<script>
+(function(){
+  try{
+    var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Hero: scrolling down flips the thumb up and turns "hate" into "love".
+    var h1 = document.querySelector("section.hero h1");
+    // More work: the strip drifts sideways with the scroll (wide screens only; phones swipe it).
+    var box = document.querySelector(".ihw"), view = box && box.querySelector(".ihw-view"), track = box && box.querySelector(".ihw-track");
+    var wide = window.matchMedia && matchMedia("(min-width: 900px)");
+    var ticking = false;
+    function frame(){
+      ticking = false;
+      if (h1 && !calm) h1.classList.toggle("ihmb-loved", window.scrollY > 60);
+      if (!track || calm) return;
+      var on = wide.matches, extra = track.scrollWidth - view.clientWidth;
+      box.classList.toggle("moving", on && extra > 0);
+      if (!on || extra <= 0) { track.style.transform = ""; return; }
+      var r = view.getBoundingClientRect(), vh = window.innerHeight;
+      var p = (vh - r.top) / (vh + r.height); p = p < 0 ? 0 : p > 1 ? 1 : p;
+      track.style.transform = "translate3d(" + (-extra * p).toFixed(1) + "px,0,0)";
+    }
+    function onScroll(){ if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    frame();
+    // Stats count up the first time they come into view.
+    if (!calm && "IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if (!en.isIntersecting) return;
+          io.unobserve(en.target);
+          var el = en.target, m = /^(\\D*)([\\d,.]+)(.*)$/.exec(el.textContent.trim());
+          if (!m) return;
+          var end = parseFloat(m[2].replace(/,/g, "")), t0 = null, final = el.textContent;
+          if (!isFinite(end) || end <= 0) return;
+          function step(t){
+            if (!t0) t0 = t;
+            var k = Math.min(1, (t - t0) / 1100), e = 1 - Math.pow(1 - k, 3);
+            el.textContent = k < 1 ? m[1] + Math.round(end * e).toLocaleString("en-US") + m[3] : final;
+            if (k < 1) requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+        });
+      }, { threshold: 0.6 });
+      document.querySelectorAll("#work .stats b").forEach(function(b){ io.observe(b); });
+    }
+  }catch(e){}
+})();
+</script>`;
 
 /**
  * Moves one top-level section of the homepage so it sits just before another, by their ids.
@@ -274,7 +383,10 @@ export async function serveHome(request, env, { preview = false } = {}) {
     // Ordering: the "Break it down" section after pricing, plus the pop-up and the guide chatbot.
     .on("head", { element(el) { el.append(widgets.head, { html: true }); } })
     .on("#services", { element(el) { el.after(breakdownSection({ checkout }), { html: true }); } })
-    .on("body", { element(el) { el.append(widgets.body, { html: true }); } })
+    // More real work under the case studies, a quiet team link in the footer, and the motion script.
+    .on("section#work", { element(el) { el.append(MORE_WORK_HTML, { html: true }); } })
+    .on("footer", { element(el) { el.append(TEAM_LINK, { html: true }); } })
+    .on("body", { element(el) { el.append(widgets.body + MOTION_SCRIPT, { html: true }); } })
     .transform(res);
 
   if (!preview) return out;
