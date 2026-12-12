@@ -78,9 +78,13 @@ html,body{overflow-x:clip}
 /* Before/after slider: the mocked-up bad logo against the real one. */
 .ba .ihmb-real{background:#f4f5f7;padding:clamp(14px,3vw,36px)}
 .ba .ihmb-real img{position:absolute;inset:clamp(14px,3vw,36px);width:calc(100% - 2*clamp(14px,3vw,36px));height:calc(100% - 2*clamp(14px,3vw,36px));object-fit:contain}
-.ihmb-ugly{position:relative;transform:rotate(-3deg)}
-.ihmb-ugly .t{filter:drop-shadow(4px 4px 0 #000)}
-.ihmb-ugly .burst{display:inline-block;margin-top:14px;padding:8px 16px;background:#ff0;border:3px dashed #f00;color:#f00;font-weight:700;font-size:clamp(12px,1.6vw,22px);transform:rotate(6deg);text-transform:uppercase}
+.ba .ihmb-oldbg{background:linear-gradient(#fff,#d5dae4)}
+.ihmb-old{display:flex;align-items:center;gap:clamp(10px,1.6vw,22px);font-family:"Times New Roman",Times,serif;text-align:left}
+.ihmb-old .ball{flex:none;width:clamp(52px,8vw,112px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 28%,#ffe0ad,#e8751a 55%,#8a3a05);box-shadow:3px 4px 7px rgba(0,0,0,.45);position:relative;overflow:hidden}
+.ihmb-old .ball::before{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(90deg,transparent 48%,#3a1a02 48% 52%,transparent 52%),linear-gradient(transparent 48%,#3a1a02 48% 52%,transparent 52%)}
+.ihmb-old .ball::after{content:"";position:absolute;inset:-20% 18%;border-radius:50%;border:clamp(2px,.35vw,4px) solid #3a1a02}
+.ihmb-old .t{font-size:clamp(26px,4.6vw,68px);font-weight:700;font-style:italic;line-height:1;white-space:nowrap;color:#1a2f7a;text-shadow:1px 1px 0 #fff,3px 3px 4px rgba(0,0,0,.4)}
+.ihmb-old .s{margin-top:8px;padding-top:6px;border-top:3px double #b22222;font:italic 700 clamp(10px,1.3vw,18px)/1 Arial,Helvetica,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#b22222}
 /* The band of things we fix. */
 .iht{overflow:hidden;background:var(--lime);color:var(--navy);border-block:3px solid var(--navy);padding:14px 0;transform:rotate(-1.2deg) scale(1.03);margin:clamp(18px,3vw,40px) 0}
 .iht-track{display:flex;align-items:center;gap:26px;width:max-content;white-space:nowrap;will-change:transform}
@@ -210,11 +214,11 @@ const COPY_EDITS = [
   },
   {
     find: /<div class="side before">[\s\S]*?<div class="handle"/,
-    replace: "<div class=\"side before\"><div class=\"ugly ihmb-ugly\"><div class=\"e\">\ud83c\udfc0\ud83d\uddfd\u2b50</div><div class=\"t\">The Program!!!</div><div class=\"s\">~ New York City ~</div><div class=\"burst\">Sign Up Now</div></div></div>\n      <div class=\"side after ihmb-real\"><img src=\"/teardown/work/program-circle.webp\" width=\"1000\" height=\"997\" alt=\"The Program New York City logo\" loading=\"lazy\"></div>\n      <div class=\"handle\"",
+    replace: "<div class=\"side before ihmb-oldbg\"><div class=\"ihmb-old\"><div class=\"ball\" aria-hidden=\"true\"></div><div><div class=\"t\">The Program</div><div class=\"s\">New York City</div></div></div></div>\n      <div class=\"side after ihmb-real\"><img src=\"/teardown/work/program-circle.webp\" width=\"1000\" height=\"997\" alt=\"The Program New York City logo\" loading=\"lazy\"></div>\n      <div class=\"handle\"",
   },
   {
     find: /<span>Bob's is made up\. Your before\/after could be next\.<\/span>/,
-    replace: "<span>The \u201cbefore\u201d is a bad version we mocked up to show the difference. The \u201cafter\u201d is the real logo we designed for The Program NYC.</span>",
+    replace: "",
   },
   {
     // Ned Rossi's bio in the team section.
