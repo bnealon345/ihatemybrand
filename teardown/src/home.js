@@ -72,6 +72,7 @@ header .lockup .mark .thumb *{fill:var(--navy)}
 .ihw-box button:hover{background:var(--lime);border-color:var(--lime);color:var(--navy)}
 .ihw-box .ihw-x{position:absolute;top:18px;right:18px}
 @media (max-width:700px){.ihw-box figure{max-width:calc(100vw - 24px)}.ihw-box .ihw-prev,.ihw-box .ihw-next{position:absolute;bottom:18px}.ihw-box .ihw-prev{left:calc(50% - 62px)}.ihw-box .ihw-next{left:calc(50% + 10px)}.ihw-box figure img{max-height:calc(100dvh - 190px)}}
+html,body{overflow-x:clip}
 /* The band of things we fix. */
 .iht{overflow:hidden;background:var(--lime);color:var(--navy);border-block:3px solid var(--navy);padding:14px 0;transform:rotate(-1.2deg) scale(1.03);margin:clamp(18px,3vw,40px) 0}
 .iht-track{display:flex;align-items:center;gap:26px;width:max-content;white-space:nowrap;will-change:transform}
@@ -240,17 +241,22 @@ const MORE_WORK = [
     ],
   },
   {
-    client: "Logos and more", what: "The Program NYC · SAINT · SearchPath · Zenith · Spectrum Enterprise",
+    client: "Logos", what: "The Program NYC \u00b7 SAINT",
     items: [
       { src: "program-circle.webp", w: 1000, h: 997, alt: "The Program New York City circular logo" },
       { src: "saint-lockup.webp", w: 1000, h: 817, alt: "SAINT wordmark with griffin mark" },
-      { src: "searchpath-home-staffing.webp", w: 1200, h: 675, alt: "SearchPath graphic: how to start a home staffing and recruiting business" },
       { src: "program-wordmark.webp", w: 1200, h: 519, alt: "The Program horizontal logo on black" },
+      { src: "saint-griffin.webp", w: 1000, h: 714, alt: "SAINT griffin mark" },
+      { src: "program-icon.webp", w: 1000, h: 997, alt: "The Program icon on black" },
+    ],
+  },
+  {
+    client: "Covers and graphics", what: "SearchPath \u00b7 Zenith \u00b7 Spectrum Enterprise",
+    items: [
+      { src: "searchpath-home-staffing.webp", w: 1200, h: 675, alt: "SearchPath graphic: how to start a home staffing and recruiting business" },
       { src: "zenith-podcast.webp", w: 1184, h: 672, alt: "Zenith Search Partners Podcast cover art" },
       { src: "spectrum-thanksgiving.webp", w: 1200, h: 670, alt: "Spectrum Enterprise Happy Thanksgiving title card" },
-      { src: "saint-griffin.webp", w: 1000, h: 714, alt: "SAINT griffin mark" },
       { src: "searchpath-work-from-home.webp", w: 1200, h: 675, alt: "SearchPath graphic: do you want to work from home?" },
-      { src: "program-icon.webp", w: 1000, h: 997, alt: "The Program icon on black" },
     ],
   },
 ];
