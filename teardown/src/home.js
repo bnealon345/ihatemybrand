@@ -91,7 +91,6 @@ const BAND = `
         <button type="submit">Tear it down <span aria-hidden="true">→</span></button>
       </div>
     </form>
-    <p class="tdb-points"><span>One brutally honest note</span><span aria-hidden="true">/</span><span>The fix written out</span><span aria-hidden="true">/</span><span>No email</span><span aria-hidden="true">/</span><span>No call</span></p>
   </div>
 </section>
 `;
@@ -110,6 +109,16 @@ const COPY_EDITS = [
     // The two GLCFF tags under his bio. The Best Young Director tag before them is left alone.
     find: /<span>[^<]*GLCFF[^<]*<\/span>\s*<span>[^<]*GLCFF[^<]*<\/span>/,
     replace: "<span>Official Selection \u00b7 Phoenix Film Festival</span><span>Official Selection \u00b7 Roma Film Festival</span>",
+  },
+  {
+    // "The problem" section read as harsh and didn't follow from the hero. Same section, kinder and
+    // clearer: you grew, the brand didn't. The four quote cards under it are left as they are.
+    find: /<span class="eyebrow">The problem<\/span><h2>You know it's bad\.<br><span class="lime">So do your customers\.<\/span><\/h2>/,
+    replace: '<span class="eyebrow">Sound familiar?</span><h2>You\'ve grown.<br><span class="lime">Your brand hasn\'t.</span></h2>',
+  },
+  {
+    find: /<p>People decide if you're legit in about two seconds\.[^<]*<\/p>/,
+    replace: "<p>Most businesses start with whatever was quick: a logo from a friend, a website from years ago. It did the job then. Now it's the first thing a new customer sees, and it makes you look smaller than you are.</p>",
   },
 ];
 
